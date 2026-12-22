@@ -1,0 +1,299 @@
+---
+const links = [
+    { label: "About", href: "/#about" },
+    { label: "Academics", href: "/academics" },
+    { label: "Projects", href: "/projects" },
+    { label: "Explore", href: "/explore" }
+];
+
+const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
+---
+
+<header class="site-navbar">
+
+    <div class="nav-inner">
+
+        <a href="/" class="nav-brand" aria-label="Homepage">
+            RS.
+        </a>
+
+        <!-- Mobile menu control -->
+
+        <button
+            class="nav-toggle"
+            type="button"
+            aria-label="Toggle navigation"
+            aria-controls="site-navigation"
+            aria-expanded="false"
+        >
+            <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                aria-hidden="true"
+            >
+                <path d="M4 6H20 M4 12H20 M4 18H20" />
+            </svg>
+        </button>
+
+        <!-- Navigation -->
+
+        <nav id="site-navigation" class="nav-links"
+            aria-label="Main navigation">
+
+            {links.map(link => (
+                <a
+                    href={link.href}
+                    class="nav-link"
+                    aria-current={pathname === link.href ? "page" : undefined}
+                    data-active={
+                        pathname === link.href ||
+                        pathname.startsWith(`${link.href}/`)
+                            ? "true"
+                            : undefined
+                    }
+                >
+                    {link.label}
+                </a>
+            ))}
+
+            <a
+                href="/resume"
+                class="site-button site-button--primary site-button--compact"
+            >
+                Résumé
+            </a>
+
+        </nav>
+
+    </div>
+
+</header>
+
+<style>
+    .site-navbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+
+        padding-inline: max(
+            clamp(28px, 8vw, 112px),
+            calc((100% - 1160px) / 2)
+        );
+
+        background: linear-gradient(
+            115deg,
+            rgba(246, 247, 246, 0.75),
+            rgba(219, 229, 236, 0.65)
+        );
+
+        backdrop-filter: blur(20px) saturate(125%);
+
+        border-bottom: 1px solid rgba(35, 54, 77, 0.12);
+
+        box-shadow:
+            0 4px 20px rgba(35, 54, 77, 0.045),
+            inset 0 1px 1px rgba(255, 255, 255, 0.8);
+    }
+
+    .nav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 24px;
+
+        width: 100%;
+        max-width: 1160px;
+        min-height: 70px;
+
+        margin-inline: auto;
+        padding-block: 10px;
+    }
+
+    /* Personal branding */
+
+    .nav-brand {
+        color: #23364D;
+
+        font-size: 25px;
+        font-weight: 800;
+        letter-spacing: -0.06em;
+
+        transition: color 0.25s ease;
+    }
+
+    .nav-brand:hover {
+        color: #719CB8;
+    }
+
+    /* Navigation links */
+
+    .nav-links {
+        display: flex;
+        align-items: center;
+
+        gap: clamp(16px, 2vw, 30px);
+    }
+
+    .nav-link {
+        position: relative;
+
+        padding-block: 8px;
+
+        font-size: 14px;
+        color: #526477;
+
+        transition: color 0.25s ease;
+    }
+
+    /* Illuminated circuit trace */
+
+    .nav-link::after {
+        content: "";
+
+        position: absolute;
+        bottom: 2px;
+        left: 0;
+
+        width: 100%;
+        height: 1.5px;
+
+        background: linear-gradient(
+            90deg,
+            #719CB8,
+            #438BC4
+        );
+
+        box-shadow: 0 0 6px rgba(67, 139, 196, 0.35);
+
+        transform: scaleX(0);
+        transform-origin: left;
+
+        transition: transform 0.3s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link[data-active="true"] {
+        color: #23364D;
+    }
+
+    .nav-link:hover::after,
+    .nav-link[data-active="true"]::after,
+    .nav-link:focus-visible::after {
+        transform: scaleX(1);
+    }
+
+    .nav-toggle {
+        display: none;
+
+        padding: 8px;
+
+        border-radius: 8px;
+        color: #23364D;
+
+        cursor: pointer;
+    }
+
+    .nav-link:focus-visible,
+    .nav-brand:focus-visible,
+    .nav-toggle:focus-visible {
+        outline: 2px solid #719CB8;
+        outline-offset: 4px;
+    }
+
+    /* Mobile navigation */
+
+    @media (max-width: 800px) {
+        .nav-inner {
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .nav-toggle {
+            display: grid;
+            place-items: center;
+
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .nav-links {
+            display: none;
+
+            flex-direction: column;
+            align-items: stretch;
+
+            width: 100%;
+
+            gap: 10px;
+            padding-block: 8px 16px;
+        }
+
+        .nav-links[data-open="true"] {
+            display: flex;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .nav-brand,
+        .nav-link,
+        .nav-link::after {
+            transition: none;
+        }
+    }
+</style>
+
+<script>
+    const toggle = document.querySelector<HTMLButtonElement>(
+        ".nav-toggle"
+    );
+
+    const navigation = document.querySelector<HTMLElement>(
+        "#site-navigation"
+    );
+
+    if (toggle && navigation) {
+        const closeMenu = () => {
+            navigation.dataset.open = "false";
+            toggle.setAttribute("aria-expanded", "false");
+        };
+
+        toggle.addEventListener("click", () => {
+            const isOpen = navigation.dataset.open === "true";
+
+            navigation.dataset.open = String(!isOpen);
+
+            toggle.setAttribute(
+                "aria-expanded",
+                String(!isOpen)
+            );
+        });
+
+        navigation.addEventListener("click", event => {
+            if (
+                event.target instanceof Element &&
+                event.target.closest("a")
+            ) {
+                closeMenu();
+            }
+        });
+
+        document.addEventListener("keydown", event => {
+            if (
+                event.key === "Escape" &&
+                navigation.dataset.open === "true"
+            ) {
+                closeMenu();
+                toggle.focus();
+            }
+        });
+
+        window.matchMedia("(max-width: 800px)")
+            .addEventListener("change", event => {
+                if (!event.matches) closeMenu();
+            });
+    }
+</script>

@@ -1,0 +1,65 @@
+---
+import "../styles/global.css";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
+import SmoothScroll from "../components/SmoothScroll.astro";
+
+interface Props {
+    title?: string;
+    description?: string;
+}
+
+const {
+    title = "Rafay Salman",
+    description = "My living engineering portfolio."
+} = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="description" content={description} />
+        <title>{title}</title>
+    </head>
+
+    <body class="min-h-screen text-deep-navy antialiased" id="top">
+    <Navbar />
+
+    <main>
+        <slot />
+        <Footer />
+    </main>
+    <script>
+        const glassCards = document.querySelectorAll<HTMLElement>(
+            ".glass-surface[data-glass-interactive]"
+        );
+
+        glassCards.forEach(card => {
+            card.addEventListener("pointermove", event => {
+                if (
+                    event.pointerType === "touch" ||
+                    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                ) {
+                    return;
+                }
+
+                const rect = card.getBoundingClientRect();
+
+                if (!rect.width || !rect.height) return;
+
+                const x =
+                    ((event.clientX - rect.left) / rect.width) * 100;
+
+                const y =
+                    ((event.clientY - rect.top) / rect.height) * 100;
+
+                card.style.setProperty("--glass-x", `${x}%`);
+                card.style.setProperty("--glass-y", `${y}%`);
+            });
+        });
+    </script>
+    <SmoothScroll />
+</body>
+</html>

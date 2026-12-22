@@ -1,0 +1,1087 @@
+---
+const top = { x: 260, y: 110 };
+const right = { x: 355, y: 157 };
+const bottom = { x: 260, y: 204 };
+const left = { x: 165, y: 157 };
+
+const pinCount = 10;
+
+function interpolate(
+    start: { x: number; y: number },
+    end: { x: number; y: number },
+    t: number
+) {
+    return {
+        x: start.x + (end.x - start.x) * t,
+        y: start.y + (end.y - start.y) * t,
+    };
+}
+
+const sides = [
+    {
+        start: top,
+        end: right,
+        outward: { x: 24, y: -12 },
+        rear: true
+    },
+    {
+        start: right,
+        end: bottom,
+        outward: { x: 24, y: 12 },
+        rear: false
+    },
+    {
+        start: bottom,
+        end: left,
+        outward: { x: -24, y: 12 },
+        rear: false
+    },
+    {
+        start: left,
+        end: top,
+        outward: { x: -24, y: -12 },
+        rear: true
+    }
+];
+
+const pins = sides.flatMap((side) =>
+    Array.from({ length: pinCount }, (_, i) => {
+        const t = (i + 1) / (pinCount + 1);
+
+        const start = interpolate(
+            side.start,
+            side.end,
+            t
+        );
+
+        const foot = {
+            x: start.x + side.outward.x,
+            y: start.y + side.outward.y + 18
+        };
+
+        return {
+            start,
+            foot,
+            outward: side.outward,
+            rear: side.rear,
+            index: i
+        };
+    })
+);
+
+const traces = pins.map((pin) => {
+    const direction = {
+        x: pin.outward.x / 24,
+        y: pin.outward.y / 24
+    };
+
+    const tangent = {
+        x: direction.x,
+        y: -direction.y
+    };
+
+    const firstBend = {
+        x: pin.foot.x + direction.x * 8,
+        y: pin.foot.y + direction.y * 8
+    };
+
+    const secondBend = {
+        x: firstBend.x + tangent.x * 5,
+        y: firstBend.y + tangent.y * 5
+    };
+
+    const length = 6 + (pin.index % 4) * 3;
+
+    const end = {
+        x: secondBend.x + direction.x * length,
+        y: secondBend.y + direction.y * length
+    };
+
+    return {
+        start: pin.foot,
+        firstBend,
+        secondBend,
+        end
+    };
+});
+
+const signals = traces.map((trace, index) => ({
+    path: `
+        M ${trace.start.x} ${trace.start.y}
+        L ${trace.firstBend.x} ${trace.firstBend.y}
+        L ${trace.secondBend.x} ${trace.secondBend.y}
+        L ${trace.end.x} ${trace.end.y}
+    `,
+    end: trace.end,
+    delay: index * 0.17,
+    duration: 1.8 + (index % 4) * 0.3
+}));
+
+const mountingHoles = [
+    { x: 260, y: 88 },
+    { x: 432, y: 175 },
+    { x: 260, y: 262 },
+    { x: 88, y: 175 }
+];
+
+const dieBlocks = [
+    { x: -18, y: -18, width: 20, height: 22, color: "#52677B" },
+    { x: 4, y: -18, width: 14, height: 10, color: "#8AA3B5" },
+    { x: 4, y: -6, width: 14, height: 10, color: "#8AA3B5" },
+    { x: -18, y: 6, width: 36, height: 12, color: "#62666B" }
+];
+
+const bondConnections = pins.map((pin, index) => {
+    const side = Math.floor(index / pinCount);
+    const position = -20 + pin.index * (40 / (pinCount - 1));
+
+    const padPositions = [
+        { x: position, y: -23.5 },
+        { x: 23.5, y: position },
+        { x: -position, y: 23.5 },
+        { x: -23.5, y: -position }
+    ];
+
+    const pad = padPositions[side];
+
+    const start = {
+        x: 260 + pad.x - pad.y,
+        y: 175 + (pad.x + pad.y) * 0.5
+    };
+
+    const outer = {
+        x: pin.start.x,
+        y: pin.start.y + 18
+    };
+
+    const end = {
+        x: 260 + (outer.x - 260) * 0.78,
+        y: 175 + (outer.y - 175) * 0.78
+    };
+
+    const control = {
+        x: (start.x + end.x) / 2,
+        y: (start.y + end.y) / 2 - 10
+    };
+
+    return {
+        start,
+        control,
+        end,
+        outer,
+        foot: pin.foot
+    };
+});
+
+const layerInfo = [
+    {
+        id: "package",
+        title: "Protective Package",
+        description:
+            "Protects the integrated circuit from physical damage, contamination and environmental exposure."
+    },
+    {
+        id: "die",
+        title: "Silicon Die",
+        description:
+            "The semiconductor chip containing interconnected transistors that form logic, memory and processing circuits."
+    },
+    {
+        id: "leadframe",
+        title: "Leadframe and Bond Wires",
+        description:
+            "Provides mechanical support and electrical connections between the silicon die and the external processor pins."
+    },
+    {
+        id: "pcb",
+        title: "Printed Circuit Board",
+        description:
+            "Supports electronic components and connects them through conductive traces, allowing power and signals to travel throughout the system."
+    }
+];
+
+---
+
+<div class="processor-exhibit"
+    data-layer-info={JSON.stringify(layerInfo)}>
+
+    <div class="processor-scene">
+        <div class="processor-object">
+            <svg
+                viewBox="20 -135 480 470"
+                class="h-auto w-full"
+                role="group"
+                aria-label="Isometric microprocessor illustration"
+            >
+                <defs>
+                    <g id="smd-resistor">
+                        <rect
+                            x="-11"
+                            y="-5"
+                            width="22"
+                            height="10"
+                            rx="1"
+                            fill="#62666B"
+                        />
+
+                        <rect x="-11" y="-5" width="5" height="10" fill="#BEBFBE" />
+                        <rect x="6" y="-5" width="5" height="10" fill="#BEBFBE" />
+
+                        <rect x="-6" y="-5" width="12" height="10" fill="#23364D" />
+                    </g>
+
+                </defs>
+
+                <g class="pcb-layer" data-layer="pcb"
+                tabindex="0" aria-label="Printed circuit board">
+
+                    <!-- Front-left board face -->
+                    <polygon
+                        points="50,175 260,280 260,298 50,193"
+                        fill="#BEBFBE"
+                        stroke="#23364D"
+                        stroke-width="1.5"
+                    />
+
+                    <!-- Front-right board face -->
+                    <polygon
+                        points="260,280 470,175 470,193 260,298"
+                        fill="#9CA3AA"
+                        stroke="#23364D"
+                        stroke-width="1.5"
+                    />
+
+                    <!-- Top board surface -->
+                    <polygon
+                        points="260,70 470,175 260,280 50,175"
+                        fill="#DCD9D2"
+                        stroke="#23364D"
+                        stroke-width="1.5"
+                    />
+
+                </g>
+
+                <g class="exploded-guides">
+                    <line
+                        x1="260"
+                        y1="-110"
+                        x2="260"
+                        y2="175"
+                        stroke="#62666B"
+                        stroke-width="1"
+                        stroke-dasharray="5 6"
+                        opacity="0.5"
+                    />
+                </g>
+
+                {mountingHoles.map(hole => (
+                <g>
+                    <ellipse
+                        cx={hole.x}
+                        cy={hole.y}
+                        rx="8"
+                        ry="4"
+                        fill="#BEBFBE"
+                        stroke="#23364D"
+                        stroke-width="1"
+                    />
+
+                    <ellipse
+                        cx={hole.x}
+                        cy={hole.y}
+                        rx="4"
+                        ry="2"
+                        fill="#17283D"
+                    />
+                </g>
+                ))}
+
+                {pins.filter(pin => pin.rear).map(pin => (
+                <path
+                    d={`M ${pin.start.x} ${pin.start.y}
+                        L ${pin.foot.x} ${pin.foot.y}`}
+                    fill="none"
+                    stroke="#7D8994"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                    class="package-pin"
+                />
+                ))}
+
+                <use
+                    href="#smd-resistor"
+                    transform="matrix(1 0.5 -1 0.5 108 192)"
+                />
+
+                <use
+                    href="#smd-resistor"
+                    transform="matrix(1 0.5 -1 0.5 128 202)"
+                />
+
+                <use
+                    href="#smd-resistor"
+                    transform="matrix(1 0.5 -1 0.5 388 132)"
+                />
+
+                <g class="internal-layers">
+
+            <!-- LEADFRAME LAYER -->
+            <g class="leadframe-layer" data-layer="leadframe"
+            tabindex="0" aria-label="Leadframe and bond wires">
+
+                <!-- Die mounting area -->
+                <polygon
+                    points="260,128 355,175 260,222 165,175"
+                    fill="#62666B"
+                    stroke="#23364D"
+                    stroke-width="1.5"
+                />
+
+                <!-- Leadframe connections -->
+                <g class="leadframe-connections">
+                    {bondConnections.map(connection => (
+                        <path
+                            d={`
+                                M ${connection.end.x} ${connection.end.y}
+                                L ${connection.outer.x} ${connection.outer.y}
+                                L ${connection.foot.x} ${connection.foot.y}
+                            `}
+                            fill="none"
+                            stroke="#A5ADB5"
+                            stroke-width="3"
+                            stroke-linejoin="round"
+                            stroke-linecap="round"
+                        />
+                    ))}
+                </g>
+
+                <!-- Bond wires -->
+                <g class="bond-wires">
+                    {bondConnections.map(connection => (
+                        <path
+                            d={`
+                                M ${connection.start.x} ${connection.start.y}
+                                Q ${connection.control.x} ${connection.control.y}
+                                ${connection.end.x} ${connection.end.y}
+                            `}
+                            fill="none"
+                            stroke="#D4BE87"
+                            stroke-width="1"
+                            stroke-linecap="round"
+                        />
+                    ))}
+                </g>
+
+            </g>
+
+            <!-- SILICON DIE LAYER -->
+            <g class="die-layer" data-layer="die"
+            tabindex="0" aria-label="Silicon die">
+
+                <!-- Silicon die -->
+                <polygon
+                    points="260,148 314,175 260,202 206,175"
+                    fill="#719CB8"
+                    stroke="#17283D"
+                    stroke-width="1.5"
+                />
+
+                <!-- Inner die surface -->
+                <polygon
+                    points="260,154 302,175 260,196 218,175"
+                    fill="#344A61"
+                    stroke="#719CB8"
+                    stroke-width="1"
+                />
+
+                <!-- Isometric circuit layout -->
+                <g transform="matrix(1 0.5 -1 0.5 260 175)">
+
+                    <!-- Internal circuit blocks -->
+                    {dieBlocks.map(block => (
+                        <g>
+                            <rect
+                                x={block.x}
+                                y={block.y}
+                                width={block.width}
+                                height={block.height}
+                                fill={block.color}
+                                stroke="#17283D"
+                                stroke-width="0.6"
+                            />
+
+                            {Array.from(
+                                { length: Math.floor(block.width / 3) },
+                                (_, i) => (
+                                    <line
+                                        x1={block.x + 1.5 + i * 3}
+                                        y1={block.y + 1}
+                                        x2={block.x + 1.5 + i * 3}
+                                        y2={block.y + block.height - 1}
+                                        stroke="#DCD9D2"
+                                        stroke-width="0.4"
+                                        opacity="0.6"
+                                    />
+                                )
+                            )}
+                        </g>
+                    ))}
+
+                    <!-- Metallic bonding pads -->
+                    {Array.from({ length: 10 }, (_, i) => {
+                        const position = -20 + i * (40 / 9);
+
+                        return (
+                            <g
+                                fill="#C6B78F"
+                                stroke="#17283D"
+                                stroke-width="0.3"
+                            >
+                                <rect
+                                    x={position - 1}
+                                    y="-25"
+                                    width="2"
+                                    height="3"
+                                />
+
+                                <rect
+                                    x={position - 1}
+                                    y="22"
+                                    width="2"
+                                    height="3"
+                                />
+
+                                <rect
+                                    x="-25"
+                                    y={position - 1}
+                                    width="3"
+                                    height="2"
+                                />
+
+                                <rect
+                                    x="22"
+                                    y={position - 1}
+                                    width="3"
+                                    height="2"
+                                />
+                            </g>
+                        );
+                    })}
+
+                </g>
+
+            </g>
+
+        </g>
+
+            <g class="package-layer" data-layer="package"  tabindex="0" aria-label="Protective package">
+
+                <!-- Left face -->
+                <polygon
+                    points="165,157 260,204 260,222 165,175"
+                    fill="#344A61"
+                    stroke="#23364D"
+                    stroke-width="1.5"
+                />
+
+                <!-- Right face -->
+                <polygon
+                    points="260,204 355,157 355,175 260,222"
+                    fill="#17283D"
+                    stroke="#23364D"
+                    stroke-width="1.5"
+                />
+
+                <!-- Top face -->
+                <polygon
+                    points="260,110 355,157 260,204 165,157"
+                    fill="#23364D"
+                    stroke="#17283D"
+                    stroke-width="1.5"
+                />
+
+                <!-- Metallic emblem -->
+                <polygon
+                    points="260,121 333,157 260,193 187,157"
+                    fill="#DCD9D2"
+                    stroke="#17283D"
+                    stroke-width="1"
+                />
+
+                <!-- Branding -->
+                <g transform="matrix(1 0.5 -1 0.5 260 157)">
+                    <text
+                        x="0"
+                        y="-3"
+                        text-anchor="middle"
+                        font-size="25"
+                        font-weight="bold"
+                        fill="#23364D"
+                    >
+                        RS
+                    </text>
+
+                    <text
+                        x="0"
+                        y="15"
+                        text-anchor="middle"
+                        font-size="7"
+                        font-family="monospace"
+                        fill="#62666B"
+                    >
+                        ENGINEERING
+                    </text>
+                </g>
+            </g>
+
+                {traces.map(trace => (
+                    <g>
+                        <path
+                            d={`M ${trace.start.x} ${trace.start.y}
+                                L ${trace.firstBend.x} ${trace.firstBend.y}
+                                L ${trace.secondBend.x} ${trace.secondBend.y}
+                                L ${trace.end.x} ${trace.end.y}`}
+                            stroke="#52677B"
+                            stroke-width="1.5"
+                            fill="none"
+                            stroke-linejoin="round"
+                        />
+
+                        <circle
+                            cx={trace.end.x}
+                            cy={trace.end.y}
+                            r="3"
+                            fill="#DCD9D2"
+                            stroke="#23364D"
+                            stroke-width="1.2"
+                        />
+                    </g>
+                ))}
+
+                {signals.map((signal) => (
+                    <path
+                        d={signal.path}
+                        pathLength="100"
+                        class="electrical-signal"
+                        style={`
+                            --delay: ${signal.delay}s;
+                            --duration: ${signal.duration}s;
+                        `}
+                    />
+                ))}
+
+                {signals.map((signal) => (
+                    <circle
+                        cx={signal.end.x}
+                        cy={signal.end.y}
+                        r="3"
+                        class="terminal-pulse"
+                        style={`
+                            --delay: ${signal.delay}s;
+                            --duration: ${signal.duration}s;
+                        `}
+                    />
+                ))}
+                    
+
+                {pins.filter(pin => !pin.rear).map(pin => (
+                <path
+                    d={`M ${pin.start.x} ${pin.start.y}
+                        L ${pin.foot.x} ${pin.foot.y}`}
+                    fill="none"
+                    stroke="#A5ADB5"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                    class="package-pin"
+                />
+                ))}
+            </svg>
+        </div>
+
+        <div class="layer-content" aria-live="polite" hidden>
+            <h3 class="layer-title">Explore the processor</h3>
+
+            <p class="layer-description">
+                Hover over or select a component to understand
+                its role within the processor.
+            </p>
+        </div>
+
+    </div>
+
+</div>
+
+
+<style>
+
+    .processor-exhibit {
+        width: 100%;
+        max-width: 560px;
+    }
+
+    .processor-scene:is(.is-hovering, .is-open)
+    [data-layer].is-selected {
+        filter: drop-shadow(0 0 6px rgba(67, 139, 196, 0.5));
+    }
+
+    .layer-content {
+        position: absolute;
+        z-index: 10;
+
+        width: 200px;
+        padding: 10px 13px;
+
+        background: rgba(237, 233, 224, 0.92);
+        backdrop-filter: blur(8px);
+
+        border: 1px solid rgba(35, 54, 77, 0.11);
+        border-radius: 10px;
+
+        box-shadow: 0 3px 12px rgba(23, 40, 61, 0.07);
+    }
+
+    .layer-content[hidden] {
+        display: none;
+    }
+
+    .layer-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: #17283D;
+        margin-bottom: 6px;
+    }
+
+    .layer-description {
+        font-size: 12px;
+        line-height: 1.6;
+        color: #62666B;
+    }
+
+    .package-layer,
+    .die-layer,
+    .leadframe-layer {
+        transform: translateY(0);
+        transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Reassembly sequence */
+
+    .package-layer {
+        transition-delay: 0.18s;
+    }
+
+    .die-layer {
+        transition-delay: 0.09s;
+    }
+
+    .leadframe-layer {
+        transition-delay: 0s;
+    }
+
+    /* Opening sequence */
+
+    .processor-scene:is(.is-hovering, .is-open) .package-layer {
+        transform: translateY(-230px);
+        transition-delay: 0s;
+    }
+
+    .processor-scene:is(.is-hovering, .is-open) .die-layer {
+        transform: translateY(-140px);
+        transition-delay: 0.12s;
+    }
+
+    .processor-scene:is(.is-hovering, .is-open) .leadframe-layer {
+        transform: translateY(-65px);
+        transition-delay: 0.24s;
+    }
+
+    .processor-scene:is(.is-hovering, .is-open) .package-layer:hover,
+    .processor-scene:is(.is-hovering, .is-open) .die-layer:hover,
+    .processor-scene:is(.is-hovering, .is-open) .leadframe-layer:hover {
+        filter: drop-shadow(0 0 5px rgba(67, 139, 196, 0.5));
+    }
+
+    .exploded-guides {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.4s ease;
+    }
+
+    .processor-scene:is(.is-hovering, .is-open) .exploded-guides {
+        opacity: 1;
+        transition-delay: 0.25s;
+    }
+
+    .processor-scene:is(.is-hovering, .is-open) .processor-object {
+        transform: none !important;
+        translate: 0 0;
+    }
+
+    .internal-layers {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+
+        transition:
+            opacity 0.35s ease 0.7s,
+            visibility 0s linear 1.05s;
+    }
+
+    .processor-scene:is(.is-hovering, .is-open) .internal-layers {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+
+        transition:
+            opacity 0.45s ease 0.08s,
+            visibility 0s;
+    }
+
+    .processor-scene:is(.is-hovering, .is-open)::before {
+        top: 82.5%;
+        transform: translate(-50%, -50%);
+    }
+
+    .processor-scene:is(.is-hovering, .is-open) .package-pin {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .processor-scene {
+        position: relative;
+        width: 100%;
+        perspective: 800px;
+        isolation: isolate;
+    }
+
+    .processor-object {
+        position: relative;
+        z-index: 1;
+
+        transform-style: preserve-3d;
+        transform: rotateX(0deg) rotateY(0deg);
+
+        translate: 0 -15%;
+
+        transition:
+            transform 0.3s ease-out,
+            translate 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .processor-scene::before {
+        content: "";
+        position: absolute;
+
+        top: 67.5%;
+        left: 50%;
+
+        width: 71%;
+        height: 18%;
+
+        background: #17283D;
+        opacity: 0.13;
+
+        border-radius: 50%;
+        filter: blur(10px);
+
+        transform: translate(
+            calc(-50% + var(--shadow-x, 0px)),
+            calc(-50% + var(--shadow-y, 0px))
+        );
+
+        transition:
+            transform 0.3s ease-out,
+            top 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .terminal-pulse {
+        fill: #438BC4;
+        stroke: #438BC4;
+        stroke-width: 1;
+
+        opacity: 0;
+
+        animation: terminal-flash var(--duration) linear infinite;
+        animation-delay: var(--delay);
+    }
+
+    @keyframes terminal-flash {
+        0%, 85% {
+            opacity: 0;
+        }
+
+        90% {
+            opacity: 1;
+        }
+
+        100% {
+            opacity: 0;
+        }
+    }
+
+    .electrical-signal {
+        fill: none;
+        stroke: #438BC4;
+        stroke-width: 3.5;
+        stroke-linecap: round;
+
+        stroke-dasharray: 16 100;
+        stroke-dashoffset: 16;
+
+        animation: signal-flow var(--duration) linear infinite;
+        animation-delay: var(--delay);
+
+        opacity: 0;
+    }
+
+    @keyframes signal-flow {
+        0% {
+            stroke-dashoffset: 16;
+            opacity: 0;
+        }
+
+        15% {
+            opacity: 1;
+        }
+
+        86% {
+            opacity: 1;
+        }
+
+        100% {
+            stroke-dashoffset: -100;
+            opacity: 0;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .package-layer,
+        .die-layer,
+        .leadframe-layer,
+        .internal-layers,
+        .exploded-guides,
+        .layer-buttons button {
+            transition: none;
+        }
+
+        .electrical-signal,
+        .terminal-pulse {
+            animation: none;
+            opacity: 0;
+        }
+
+        .processor-object {
+            transform: none !important;
+            transition: none;
+        }
+
+        .processor-scene::before {
+            transform: translate(-50%, -50%);
+            transition: none;
+        }
+    }
+
+</style>
+
+<script>
+    const scene = document.querySelector<HTMLElement>(".processor-scene");
+    const processor = document.querySelector<HTMLElement>(".processor-object");
+
+    if (scene && processor) {
+
+        scene.addEventListener("pointermove", (event) => {
+
+            const rect = scene.getBoundingClientRect();
+
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+
+            const rotateX = -((y - centerY) / centerY) * 12;
+            const rotateY = ((x - centerX) / centerX) * 12;
+
+            processor.style.transform =
+                `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+
+            const shadowX = -rotateY * 0.9;
+            const shadowY = rotateX * 0.6;
+
+            scene.style.setProperty("--shadow-x", `${shadowX}px`);
+            scene.style.setProperty("--shadow-y", `${shadowY}px`);
+        });
+
+        
+
+        scene.addEventListener("pointerleave", () => {
+            processor.style.transform =
+            "rotateX(0deg) rotateY(0deg)";
+
+            scene.style.setProperty("--shadow-x", "0px");
+            scene.style.setProperty("--shadow-y", "0px");
+        });
+    }
+
+    const exhibit = document.querySelector<HTMLElement>(
+        ".processor-exhibit"
+    );
+
+    if (exhibit) {
+        const scene = exhibit.querySelector<HTMLElement>(
+            ".processor-scene"
+        );
+
+        const tooltip = exhibit.querySelector<HTMLElement>(
+            ".layer-content"
+        );
+
+        const title = exhibit.querySelector(".layer-title");
+        const description = exhibit.querySelector(".layer-description");
+
+        const information = JSON.parse(
+            exhibit.dataset.layerInfo ?? "[]"
+        ) as {
+            id: string;
+            title: string;
+            description: string;
+        }[];
+
+        const layers = exhibit.querySelectorAll<SVGGElement>(
+            "[data-layer]"
+        );
+
+        let activeLayer: SVGGElement | null = null;
+
+        function positionTooltip() {
+            if (!scene || !tooltip || !activeLayer) return;
+
+            const sceneRect = scene.getBoundingClientRect();
+            const layerRect = activeLayer.getBoundingClientRect();
+
+            let x = layerRect.right - sceneRect.left + 40; 
+
+            let y =
+                layerRect.top - sceneRect.top +
+                layerRect.height / 2 -
+                tooltip.offsetHeight / 2;
+
+            // Prevent the callout from going outside the browser.
+            const maxX =
+                document.documentElement.clientWidth -
+                sceneRect.left -
+                tooltip.offsetWidth - 12;
+
+            const fitsRight = x <= maxX;
+
+            x = Math.max(0, Math.min(x, maxX));
+
+            if (
+                !fitsRight &&
+                activeLayer.dataset.layer === "pcb" &&
+                layerRect.bottom + 12 + tooltip.offsetHeight <= window.innerHeight
+            ) {
+                y = layerRect.bottom - sceneRect.top + 12;
+            } else {
+                y = Math.max(
+                    0,
+                    Math.min(y, sceneRect.height - tooltip.offsetHeight)
+                );
+            }
+
+            tooltip.style.left = `${x}px`;
+            tooltip.style.top = `${y}px`;
+        }
+
+        function showTooltip(layer: SVGGElement) {
+            if (!tooltip || !title || !description) return;
+
+            const info = information.find(
+                item => item.id === layer.dataset.layer
+            );
+
+            if (!info) return;
+
+            activeLayer = layer;
+
+            title.textContent = info.title;
+            description.textContent = info.description;
+
+            tooltip.hidden = false;
+
+            layers.forEach(item => {
+                item.classList.toggle("is-selected", item === layer);
+            });
+
+            positionTooltip();
+        }
+
+        function hideTooltip() {
+            if (tooltip) {
+                tooltip.hidden = true;
+            }
+
+            activeLayer = null;
+
+            layers.forEach(layer => {
+                layer.classList.remove("is-selected");
+            });
+        }
+
+        layers.forEach(layer => {
+            layer.addEventListener("pointerenter", (event) => {
+                if (event.pointerType === "touch") return;
+
+                scene?.classList.add("is-hovering");
+
+                showTooltip(layer);
+            });
+
+            layer.addEventListener("pointerup", (event) => {
+                if (event.pointerType === "touch") {
+                    scene?.classList.add("is-open");
+                    showTooltip(layer);
+                }
+            });
+
+            layer.addEventListener("focus", () => {
+                scene?.classList.add("is-open");
+                showTooltip(layer);
+            });
+
+            layer.addEventListener("transitionend", positionTooltip);
+        });
+
+        scene?.addEventListener("pointerleave", () => {
+            scene.classList.remove("is-hovering");
+
+            if (!scene.classList.contains("is-open")) {
+                hideTooltip();
+            }
+        });
+
+        scene?.addEventListener("focusout", (event) => {
+            if (!scene.contains(event.relatedTarget as Node)) {
+                scene.classList.remove("is-open");
+                hideTooltip();
+            }
+        });
+
+        document.addEventListener("pointerdown", (event) => {
+            if (!exhibit.contains(event.target as Node)) {
+                scene?.classList.remove("is-open");
+                hideTooltip();
+            }
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") {
+                scene?.classList.remove("is-open");
+                hideTooltip();
+            }
+        });
+    }
+
+</script>

@@ -1,0 +1,230 @@
+---
+const reasons = [
+    {
+        id: "learn",
+        label: "Learn",
+        accent: "#377DAD",
+        tint: "#DDE9EE",
+        title: "If I can teach it, I understand it.",
+        description:
+            "Every week, I want to take something from class and explain it in my own words. Finding gaps in my understanding shows me what I need to learn next.",
+        outcome:
+            "Weekly lessons and worked examples."
+    },
+    {
+        id: "build",
+        label: "Build",
+        accent: "#596D7C",
+        tint: "#E1E5E6",
+        title: "Turn ideas into something real.",
+        description:
+            "I want to take the mathematics, electronics and computing I learn in class and apply them to systems I can design, test and improve.",
+        outcome:
+            "Prototypes, experiments and technical projects."
+    },
+    {
+        id: "document",
+        label: "Document",
+        accent: "#626D9C",
+        tint: "#E4E5EE",
+        title: "Keep the process visible.",
+        description:
+            "I want to record the decisions, mistakes and discoveries behind my engineering work, so I can look back and understand how I have developed.",
+        outcome:
+            "Design records and engineering reflections."
+    }
+];
+
+const routes = [
+    "M 0 30 H 22 L 100 108 H 120",
+    "M 0 108 H 120",
+    "M 0 186 H 22 L 100 108 H 120"
+];
+---
+
+<section id="purpose" class="home-section home-purpose">
+
+    <div
+        class="home-inner"
+        data-purpose
+        style={`--purpose-accent: ${reasons[0].accent};
+            --purpose-tint: ${reasons[0].tint};`}
+    >
+
+        <h2 class="mb-10 text-4xl font-bold tracking-tight text-navy">
+            Why I built this.
+        </h2>
+
+        <div class="purpose-layout">
+
+            <!-- Input controls -->
+            <div class="purpose-controls" role="group" aria-label="Choose a purpose">
+
+                {reasons.map((reason, index) => (
+                    <button
+                        type="button"
+                        class="purpose-button"
+                        data-purpose-button={reason.id}
+                        aria-pressed={index === 0 ? "true" : "false"}
+                        aria-controls={`reason-${reason.id}`}
+                        style={`--input-accent: ${reason.accent};
+                        --input-tint: ${reason.tint};`}   
+                    >
+                        <span class="purpose-label">
+                            {reason.label}
+                        </span>
+                    </button>
+                ))}
+
+            </div>
+
+            <!-- Connecting circuit traces -->
+            <svg
+                class="purpose-wiring"
+                viewBox="0 0 120 216"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+            >
+
+                {routes.map(route => (
+                    <path
+                        d={route}
+                        class="purpose-wire"
+                        vector-effect="non-scaling-stroke"
+                    />
+                ))}
+
+                {reasons.map((reason, index) => (
+                    <path
+                        d={routes[index]}
+                        pathLength="100"
+                        class="purpose-signal"
+                        data-purpose-trace={reason.id}
+                        data-active={index === 0 ? "true" : "false"}
+                        vector-effect="non-scaling-stroke"
+                    />
+                ))}
+
+            </svg>
+
+            <!-- Output panel -->
+            <div aria-live="polite" class="purpose-panel glass-surface">
+
+                {reasons.map((reason, index) => (
+                    <article
+                        id={`reason-${reason.id}`}
+                        class="purpose-description"
+                        data-purpose-panel={reason.id}
+                        data-active={index === 0 ? "true" : "false"}
+                        aria-hidden={index !== 0 ? "true" : "false"}
+                    >
+
+                        <h3 class="mb-4 text-2xl font-medium text-navy">
+                            {reason.title}
+                        </h3>
+
+                        <p class="text-lg leading-relaxed text-slate-gray">
+                            {reason.description}
+                        </p>
+                        <p class="purpose-outcome">
+                            {reason.outcome}
+                        </p>
+
+                    </article>
+                ))}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<script>
+    document.querySelectorAll<HTMLElement>("[data-purpose]").forEach(container => {
+
+        const buttons = container.querySelectorAll<HTMLButtonElement>(
+            "[data-purpose-button]"
+        );
+
+        const panels = container.querySelectorAll<HTMLElement>(
+            "[data-purpose-panel]"
+        );
+
+        const traces = container.querySelectorAll<SVGPathElement>(
+            "[data-purpose-trace]"
+        );
+
+        buttons.forEach(button => {
+
+            const correspondingTrace = Array.from(traces).find(
+                trace =>
+                    trace.dataset.purposeTrace ===
+                    button.dataset.purposeButton
+            );
+
+            // Preview the wire on hover or keyboard focus.
+
+            button.addEventListener("pointerenter", () => {
+                correspondingTrace?.setAttribute("data-preview", "true");
+            });
+
+            button.addEventListener("pointerleave", () => {
+                correspondingTrace?.setAttribute("data-preview", "false");
+            });
+
+            button.addEventListener("focus", () => {
+                correspondingTrace?.setAttribute("data-preview", "true");
+            });
+
+            button.addEventListener("blur", () => {
+                correspondingTrace?.setAttribute("data-preview", "false");
+            });
+
+            button.addEventListener("click", () => {
+
+                const selected = button.dataset.purposeButton;
+
+                container.style.setProperty(
+                    "--purpose-accent",
+                    button.style.getPropertyValue("--input-accent")
+                );
+
+                container.style.setProperty(
+                    "--purpose-tint",
+                    button.style.getPropertyValue("--input-tint")
+                );
+
+                buttons.forEach(item => {
+                    item.setAttribute(
+                        "aria-pressed",
+                        String(item === button)
+                    );
+                });
+
+                panels.forEach(panel => {
+
+                    const active =
+                        panel.dataset.purposePanel === selected;
+
+                    panel.dataset.active = String(active);
+
+                    panel.setAttribute(
+                        "aria-hidden",
+                        String(!active)
+                    );
+                });
+
+                traces.forEach(trace => {
+                    trace.dataset.active = String(
+                        trace.dataset.purposeTrace === selected
+                    );
+                });
+
+            });
+
+        });
+
+    });
+</script>

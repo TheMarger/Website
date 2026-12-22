@@ -1,0 +1,1640 @@
+<svg
+    class="circuit-svg"
+    data-circuit-svg
+    aria-hidden="true"
+></svg>
+
+<style>
+
+    /* Section connection terminals */
+
+    .circuit-svg :global(.section-terminal .rail-node) {
+        stroke: #829EAE;
+        stroke-width: 1.2;
+    }
+
+    /* Electrical tracking node */
+
+    .circuit-svg :global(.tracker-ring) {
+        fill: #EAF1F5;
+        stroke: #438BC4;
+        stroke-width: 1.4;
+    }
+
+    .circuit-svg :global(.tracker-core) {
+        fill: #438BC4;
+    }
+
+    .circuit-svg :global(.scroll-tracker) {
+        filter: drop-shadow(
+            0 0 4px rgba(67, 139, 196, 0.45)
+        );
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .circuit-svg :global(.scroll-tracker) {
+            display: none;
+        }
+    }
+    .circuit-svg {
+        position: absolute;
+        inset: 0;
+
+        width: 100%;
+        height: 100%;
+
+        pointer-events: none;
+        overflow: hidden;
+    }
+
+    /* Physical circuit traces */
+
+    .circuit-svg :global(.rail-trace) {
+        fill: none;
+
+        stroke: #91A4B1;
+        stroke-width: 1;
+
+        stroke-linecap: round;
+        stroke-linejoin: round;
+
+        opacity: 0.78;
+    }
+
+    /* Circuit termination pads */
+
+    .circuit-svg :global(.rail-node) {
+        fill: #E5EAEC;
+
+        stroke: #91A4B1;
+        stroke-width: 1;
+    }
+
+    /* Travelling electrical pulses */
+
+    .circuit-svg :global(.rail-signal) {
+        fill: none;
+
+        stroke: #679EC4;
+        stroke-width: 1.8;
+
+        stroke-linecap: round;
+        stroke-linejoin: round;
+
+        stroke-dasharray:
+            var(--pulse-length)
+            var(--pulse-gap);
+
+        animation:
+            circuit-flow
+            var(--duration)
+            linear
+            infinite;
+
+        animation-delay: var(--delay);
+    }
+
+    @keyframes circuit-flow {
+        from {
+            stroke-dashoffset: 0;
+        }
+
+        to {
+            stroke-dashoffset: calc(0px - var(--cycle));
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .circuit-svg :global(.rail-signal) {
+            display: none;
+            animation: none;
+        }
+    }
+
+    /* ========================================
+    ELECTRICAL TRACKING ILLUMINATION
+    ======================================== */
+
+    .circuit-svg :global(.rail-trace.tracking-trace) {
+        stroke: #829EAE;
+        stroke-width: 1.25;
+        opacity: 0.9;
+    }
+
+    /* Previously energised pathway */
+
+    .circuit-svg :global(.tracking-progress) {
+        fill: none;
+
+        stroke: #81A9C5;
+        stroke-width: 1.8;
+
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    /* Bright travelling electrical tail */
+
+    .circuit-svg :global(.tracking-tail) {
+        fill: none;
+
+        stroke: #438BC4;
+        stroke-width: 2.5;
+
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    /* Terminal states */
+
+    .circuit-svg :global(.section-terminal .rail-node) {
+        transition:
+            fill 0.25s ease,
+            stroke 0.25s ease;
+    }
+
+    .circuit-svg :global(.section-terminal.is-visited .rail-node) {
+        fill: #ADC9DC;
+        stroke: #719CB8;
+    }
+
+    .circuit-svg :global(.section-terminal.is-connected .rail-node) {
+        fill: #438BC4;
+        stroke: #ECF6FC;
+        stroke-width: 1.4;
+    }
+
+    /* Terminal illumination */
+
+    .circuit-svg :global(.terminal-halo) {
+        fill: #438BC4;
+
+        opacity: 0;
+
+        filter: blur(2px);
+
+        transition: opacity 0.25s ease;
+    }
+
+    .circuit-svg :global(.section-terminal.is-connected .terminal-halo) {
+        opacity: 0.4;
+    }
+
+    /* Expanding electrical connection pulse */
+
+    .circuit-svg :global(.terminal-ripple) {
+        fill: none;
+
+        stroke: #438BC4;
+        stroke-width: 1.2;
+
+        opacity: 0;
+
+        transform-box: fill-box;
+        transform-origin: center;
+    }
+
+    /* Tracker reaction when connected */
+
+    .circuit-svg :global(.scroll-tracker.is-connected) {
+        filter: drop-shadow(
+            0 0 7px rgba(67, 139, 196, 0.75)
+        );
+    }
+
+    .circuit-svg :global(.scroll-tracker.is-connected .tracker-ring) {
+        fill: #438BC4;
+        stroke: #EAF5FF;
+    }
+
+    .circuit-svg :global(.scroll-tracker.is-connected .tracker-core) {
+        fill: #F3FAFF;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .circuit-svg :global(.tracking-tail),
+        .circuit-svg :global(.terminal-ripple) {
+            display: none;
+        }
+
+        .circuit-svg :global(.terminal-halo),
+        .circuit-svg :global(.section-terminal .rail-node) {
+            transition: none;
+        }
+    }
+
+    /* ========================================
+    ASYMMETRICAL DISTRIBUTION BRANCHES
+    ======================================== */
+
+    .circuit-svg :global(.right-branch .rail-trace) {
+        transition:
+            stroke 0.35s ease,
+            opacity 0.35s ease;
+    }
+
+    .circuit-svg :global(.right-branch .rail-signal) {
+        opacity: 0;
+        transition: opacity 0.35s ease;
+    }
+
+    /* Previously energised sections */
+
+    .circuit-svg :global(.right-branch.is-visited .rail-trace) {
+        stroke: #91AEC2;
+    }
+
+    /* Active branches */
+
+    .circuit-svg :global(.right-branch.is-connected .rail-trace) {
+        stroke: #719CB8;
+        opacity: 1;
+    }
+
+    .circuit-svg :global(.right-branch.is-connected .rail-signal) {
+        opacity: 0.85;
+    }
+
+    .circuit-svg :global(.right-branch.is-connected .rail-node) {
+        fill: #ADC9DC;
+        stroke: #438BC4;
+    }
+
+    /* Miniature component pads */
+
+    .circuit-svg :global(.module-pad) {
+        fill: #CBD5DC;
+        stroke: #91A4B1;
+        stroke-width: 0.8;
+
+        transition: fill 0.35s ease;
+    }
+
+    .circuit-svg :global(.right-branch.is-connected .module-pad) {
+        fill: #81A9C5;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .circuit-svg :global(.right-branch .rail-trace),
+        .circuit-svg :global(.right-branch .module-pad) {
+            transition: none;
+        }
+    }
+
+    /* ========================================
+    PERIPHERAL PCB DETAIL
+    ======================================== */
+
+    .circuit-svg :global(.edge-detail .rail-trace) {
+        stroke: #91A4B1;
+        stroke-width: 0.9;
+        opacity: 0.72;
+    }
+
+    .circuit-svg :global(.edge-detail .rail-node) {
+        fill: #E2E9ED;
+        stroke: #91A4B1;
+        stroke-width: 0.85;
+    }
+
+    .circuit-svg :global(.edge-detail .rail-signal) {
+        stroke: #679EC4;
+        stroke-width: 1.4;
+        opacity: 0.7;
+    }
+</style>
+
+<script>
+    const NS = "http://www.w3.org/2000/svg";
+
+    type Pulse = {
+        length: number;
+        gap: number;
+        duration: number;
+        delay: number;
+    };
+
+    type SectionGeometry = {
+        top: number;
+        height: number;
+        anchorY: number;
+        left: number;
+        right: number;
+    };
+
+    type TrackingStop = {
+        y: number;
+        distance: number;
+    };
+
+
+    /* SVG element creation */
+
+    function createSVG<K extends keyof SVGElementTagNameMap>(
+        tag: K,
+        attributes: Record<string, string | number> = {}
+    ): SVGElementTagNameMap[K] {
+
+        const element = document.createElementNS(NS, tag);
+
+        Object.entries(attributes).forEach(([key, value]) => {
+            element.setAttribute(key, String(value));
+        });
+
+        return element;
+    }
+
+
+    /* Draw a circuit trace */
+
+    function drawTrace(
+        parent: SVGElement,
+        path: string,
+        pulse?: Pulse
+    ) {
+
+        const trace = createSVG("path", {
+            d: path,
+            class: "rail-trace"
+        });
+
+        parent.append(trace);
+
+        if (pulse) {
+
+            const signal = createSVG("path", {
+                d: path,
+                class: "rail-signal"
+            });
+
+            signal.style.setProperty(
+                "--pulse-length",
+                `${pulse.length}px`
+            );
+
+            signal.style.setProperty(
+                "--pulse-gap",
+                `${pulse.gap}px`
+            );
+
+            signal.style.setProperty(
+                "--cycle",
+                `${pulse.length + pulse.gap}px`
+            );
+
+            signal.style.setProperty(
+                "--duration",
+                `${pulse.duration}s`
+            );
+
+            signal.style.setProperty(
+                "--delay",
+                `${pulse.delay}s`
+            );
+
+            parent.append(signal);
+        }
+
+        return trace;
+    }
+
+
+    /* Draw a terminal pad */
+
+    function drawNode(
+        parent: SVGElement,
+        x: number,
+        y: number,
+        radius = 1.9
+    ) {
+
+        parent.append(
+            createSVG("circle", {
+                cx: x,
+                cy: y,
+                r: radius,
+                class: "rail-node"
+            })
+        );
+
+    }
+
+    function pointOnTraceAtY(
+        path: SVGPathElement,
+        targetY: number
+    ) {
+
+        let low = 0;
+        let high = path.getTotalLength();
+
+        for (let i = 0; i < 20; i++) {
+
+            const middle = (low + high) / 2;
+
+            const point = path.getPointAtLength(middle);
+
+            if (point.y < targetY) {
+                low = middle;
+            } else {
+                high = middle;
+            }
+
+        }
+
+        return path.getPointAtLength((low + high) / 2);
+
+    }
+
+    function buildRightBranches(
+        parent: SVGElement,
+        geometry: SectionGeometry[],
+        bus: SVGPathElement
+    ) {
+
+        const branches: SVGGElement[] = [];
+
+        // Selective branching rather than repeating
+        // the same pattern for every section.
+
+        const designs = [
+            { index: 0, offset: -28, direction: 1 },
+            { index: 3, offset: -18, direction: 1 },
+            { index: 4, offset: 22, direction: -1 }
+        ];
+
+
+        designs.forEach(design => {
+
+            const section = geometry[design.index];
+
+            if (!section) return;
+
+            const start = pointOnTraceAtY(
+                bus,
+                section.anchorY + design.offset
+            );
+
+
+            /* Limit the branch to the peripheral zone */
+
+            const clearance = Math.min(
+                56,
+                Math.max(22, section.right * 0.4)
+            );
+
+            const maxReach = Math.min(
+                74,
+                section.right * 0.27
+            );
+
+            const endX = Math.min(
+                section.right - clearance,
+                start.x + maxReach
+            );
+
+            const reach = endX - start.x;
+
+            if (reach < 8) return;
+
+
+            /* Angled PCB routing */
+
+            const bend = Math.min(12, reach * 0.42);
+
+            const terminalY =
+                start.y + design.direction * bend;
+
+            const branch = createSVG("g", {
+                class: "right-branch",
+                "data-section-index": design.index
+            });
+
+            const path = `
+                M ${start.x} ${start.y}
+                L ${start.x + bend} ${terminalY}
+                H ${endX}
+            `;
+
+
+            drawTrace(branch, path, {
+                length: 12,
+                gap: 70,
+                duration: 1.8,
+                delay: -design.index * 0.3
+            });
+
+            drawNode(branch, endX, terminalY, 2.8);
+
+
+            /* Selective academic module detail */
+
+            if (design.index === 3 && reach - bend > 20) {
+
+                const junctionX =
+                    (start.x + bend + endX) / 2;
+
+                const spurX = junctionX + 9;
+
+                const spurY = terminalY + 24;
+
+                drawTrace(
+                    branch,
+                    `
+                        M ${junctionX} ${terminalY}
+                        L ${spurX} ${terminalY + 9}
+                        V ${spurY}
+                    `
+                );
+
+                drawNode(
+                    branch,
+                    junctionX,
+                    terminalY,
+                    1.7
+                );
+
+                branch.append(
+                    createSVG("rect", {
+                        x: spurX - 3,
+                        y: spurY - 10,
+                        width: 6,
+                        height: 8,
+                        rx: 1,
+                        class: "module-pad"
+                    })
+                );
+
+                drawNode(branch, spurX, spurY, 2);
+
+            }
+
+            parent.append(branch);
+            branches.push(branch);
+
+        });
+
+        return branches;
+
+    }
+
+    function buildPeripheralDetails(
+        parent: SVGElement,
+        geometry: SectionGeometry[],
+        source: SVGPathElement,
+        side: "left" | "right"
+    ) {
+
+        const detail = createSVG("g", {
+            class: "edge-detail"
+        });
+
+        const sideIndex = side === "left" ? 0 : 1;
+
+        geometry.forEach((section, index) => {
+
+            /* Reserve space around section terminals */
+
+            const windows = [
+                {
+                    start: section.top + 22,
+                    end: section.anchorY - 62
+                },
+                {
+                    start: section.anchorY + 62,
+                    end: section.top + section.height - 24
+                }
+            ].filter(
+                window => window.end - window.start >= 72
+            );
+
+            if (!windows.length) return;
+
+            if ((index + sideIndex) % 2 === 1) {
+                windows.reverse();
+            }
+
+            /* Vary routing density between sections */
+
+            const windowCount =
+                section.height >= 520 && windows.length === 2
+                    ? 2
+                    : 1;
+
+
+            windows.slice(0, windowCount).forEach((window, windowIndex) => {
+
+                const space = window.end - window.start;
+
+                const direction =
+                    (index + sideIndex + windowIndex) % 2 === 0
+                        ? 1
+                        : -1;
+
+                const startY = direction === 1
+                    ? window.start + 10
+                    : window.end - 10;
+
+                const sourcePoint = pointOnTraceAtY(
+                    source,
+                    startY
+                );
+
+                const gutter = section[side];
+
+                const clearance = Math.min(
+                    56,
+                    Math.max(22, gutter * 0.4)
+                );
+
+                const maxReach = Math.min(
+                    86,
+                    gutter * 0.30,
+                    gutter - clearance - sourcePoint.x
+                );
+
+                if (maxReach < 14) return;
+
+
+                /* Add nested traces where space allows */
+
+                const traceCount =
+                    maxReach >= 40 && space >= 125
+                        ? 2
+                        : 1;
+
+
+                for (let lane = 0; lane < traceCount; lane++) {
+
+                    const y = startY + direction * lane * 12;
+
+                    const point = pointOnTraceAtY(
+                        source,
+                        y
+                    );
+
+                    const reach = Math.min(
+                        maxReach * (lane === 0 ? 1 : 0.48),
+                        gutter - clearance - point.x
+                    );
+
+                    if (reach < 10) continue;
+
+                    const run = Math.min(
+                        155,
+                        space - 24
+                    ) - lane * 22;
+
+                    const bend = Math.min(
+                        11,
+                        reach * 0.24
+                    );
+
+                    const routeX = point.x + reach * 0.64;
+
+                    const endX = point.x + reach;
+
+                    const firstY =
+                        point.y + direction * bend;
+
+                    const longY =
+                        point.y + direction * (run - bend);
+
+                    const endY =
+                        point.y + direction * run;
+
+
+                    /* Construct 45-degree routed trace */
+
+                    const path = `
+                        M ${point.x} ${point.y}
+
+                        L ${point.x + bend} ${firstY}
+
+                        H ${routeX}
+
+                        V ${longY}
+
+                        L ${routeX + bend} ${endY}
+
+                        H ${endX}
+                    `;
+
+
+                    /* Selected traces carry ambient pulses */
+
+                    const animate =
+                        lane === 0 &&
+                        (index + sideIndex + windowIndex) % 2 === 0;
+
+                    drawTrace(
+                        detail,
+                        path,
+                        animate
+                            ? {
+                                length: 13,
+                                gap: 140,
+                                duration: 3.2 + index * 0.4,
+                                delay: -index - sideIndex
+                            }
+                            : undefined
+                    );
+
+
+                    /* Terminal test pad */
+
+                    drawNode(
+                        detail,
+                        endX,
+                        endY,
+                        lane === 0 ? 2.4 : 1.8
+                    );
+
+
+                    /* Occasional intermediate test point */
+
+                    if (
+                        lane === 0 &&
+                        (index + sideIndex + windowIndex) % 3 === 0
+                    ) {
+
+                        drawNode(
+                            detail,
+                            routeX,
+                            (firstY + longY) / 2,
+                            1.8
+                        );
+
+                    }
+
+                }
+
+            });
+
+        });
+
+        parent.append(detail);
+
+    }
+
+    function buildTrackingRoute(
+        parent: SVGElement,
+        geometry: SectionGeometry[],
+        spineX: number,
+        height: number
+    ) {
+
+        let path = `M ${spineX} 0`;
+        let distance = 0;
+
+        let previous = { x: spineX, y: 0 };
+
+        const stops: TrackingStop[] = [
+            { y: 0, distance: 0 }
+        ];
+
+        const terminals: SVGGElement[] = [];
+
+
+        /* Add a point and record physical wire length */
+
+        function addPoint(x: number, y: number) {
+
+            distance += Math.hypot(
+                x - previous.x,
+                y - previous.y
+            );
+
+            path += ` L ${x} ${y}`;
+
+            previous = { x, y };
+        }
+
+
+        /* Connect to each homepage section */
+
+        geometry.forEach((section, index) => {
+
+            const y = Math.max(
+                12,
+                Math.min(height - 18, section.anchorY)
+            );
+
+            const clearance = Math.min(
+                56,
+                Math.max(22, section.left * 0.4)
+            );
+
+            const maxReach = Math.min(
+                70,
+                section.left * 0.27
+            );
+
+            const endX = Math.max(
+                spineX,
+                Math.min(
+                    section.left - clearance,
+                    spineX + maxReach
+                )
+            );
+
+            const previousY = index === 0
+                ? 0
+                : geometry[index - 1].anchorY;
+
+            const nextY = index === geometry.length - 1
+                ? height - 12
+                : geometry[index + 1].anchorY;
+
+            const spread = Math.min(
+                24 + (index % 3) * 5,
+                (y - previousY) / 2 - 3,
+                (nextY - y) / 2 - 3
+            );
+
+            const reach = endX - spineX;
+
+            let terminalX = spineX;
+            let terminalDistance = 0;
+
+
+            if (reach >= 6 && spread >= 8) {
+
+                const bend = Math.min(
+                    14,
+                    reach / 3,
+                    spread / 2.5
+                );
+
+                /* Approach the section */
+
+                addPoint(spineX, y - spread);
+
+                stops.push({
+                    y: y - spread,
+                    distance
+                });
+
+
+                /* Route inward */
+
+                addPoint(spineX + bend, y - spread + bend);
+
+                addPoint(endX - bend, y - spread + bend);
+
+                addPoint(endX, y - spread + bend * 2);
+
+                addPoint(endX, y);
+
+                terminalX = endX;
+
+                stops.push({ y, distance });
+                terminalDistance = distance;
+
+
+                /* Return to the main pathway */
+
+                addPoint(endX, y + spread - bend * 2);
+
+                addPoint(endX - bend, y + spread - bend);
+
+                addPoint(spineX + bend, y + spread - bend);
+
+                addPoint(spineX, y + spread);
+
+                stops.push({
+                    y: y + spread,
+                    distance
+                });
+
+            } else {
+
+                /* Simplified narrow-screen connection */
+
+                addPoint(spineX, y);
+
+                stops.push({ y, distance });
+                terminalDistance = distance;
+
+            }
+
+
+            /* Section terminal */
+            const compact = section.left < 40;
+
+            const terminal = createSVG("g", {
+                class: "section-terminal",
+                "data-section-index": index,
+                "data-distance": terminalDistance
+            });
+
+            terminal.append(
+
+                createSVG("circle", {
+                    cx: terminalX,
+                    cy: y,
+                    r: compact ? 6 : 10,
+                    class: "terminal-halo"
+                }),
+
+                createSVG("circle", {
+                    cx: terminalX,
+                    cy: y,
+                    r: compact ? 3 : 5.5,
+                    class: "terminal-ripple"
+                })
+
+            );
+
+            drawNode(terminal, terminalX, y, 3.2);
+
+            terminals.push(terminal);
+
+        });
+
+
+        /* Footer termination */
+
+        addPoint(spineX, height - 12);
+
+        stops.push({
+            y: height - 12,
+            distance
+        });
+
+
+        /* Draw the complete route */
+
+        const trace = drawTrace(parent, path);
+
+        trace.classList.add("tracking-trace");
+
+        /* Energised portion of the tracking pathway */
+
+        const trail = createSVG("path", {
+            d: path,
+            class: "tracking-progress",
+            visibility: "hidden"
+        });
+
+        /* Bright electrical tail following the node */
+
+        const tail = createSVG("path", {
+            d: path,
+            class: "tracking-tail",
+            visibility: "hidden"
+        });
+
+        parent.append(trail, tail);
+
+        terminals.forEach(terminal => parent.append(terminal));
+
+        drawNode(parent, spineX, height - 12, 2.5);
+
+
+        /* Create moving electrical node */
+
+        const node = createSVG("g", {
+            class: "scroll-tracker"
+        });
+
+        node.append(
+
+            createSVG("circle", {
+                r: 5,
+                class: "tracker-ring"
+            }),
+
+            createSVG("circle", {
+                r: 2.5,
+                class: "tracker-core"
+            })
+
+        );
+
+        parent.append(node);
+
+        /* ========================================
+        SECTION-BASED TRACKING TIMELINE
+        ======================================== */
+
+        const scrollStops: TrackingStop[] = [
+            { y: 0, distance: 0 }
+        ];
+
+
+        /* Define the transition zones between sections */
+
+        const transitions = geometry.slice(0, -1).map(
+            (section, index) => {
+
+                const next = geometry[index + 1];
+
+                const boundary =
+                    (section.top + section.height + next.top) / 2;
+
+                const halfWidth = Math.min(
+                    200,
+                    section.height * 0.33,
+                    next.height * 0.33
+                );
+
+                return {
+                    start: boundary - halfWidth,
+                    end: boundary + halfWidth
+                };
+
+            }
+        );
+
+
+        /* Hold the tracker at each section terminal */
+
+        geometry.forEach((section, index) => {
+
+            const terminalDistance = Number(
+                terminals[index].dataset.distance
+            );
+
+            const holdStart = index === 0
+                ? Math.min(90, section.height * 0.2)
+                : transitions[index - 1].end;
+
+            const holdEnd = index === geometry.length - 1
+                ? height - Math.min(90, section.height * 0.2)
+                : transitions[index].start;
+
+            scrollStops.push(
+                {
+                    y: holdStart,
+                    distance: terminalDistance
+                },
+                {
+                    y: holdEnd,
+                    distance: terminalDistance
+                }
+            );
+
+        });
+
+
+        /* Final footer termination */
+
+        scrollStops.push({
+            y: height,
+            distance
+        });
+
+        return {
+            path: trace,
+            stops: scrollStops,
+            node,
+            trail,
+            tail,
+            terminals,
+            totalLength: distance,
+            previousDistance: null as number | null
+        };
+
+    }
+
+
+    /* Initialise the circuit region */
+
+    document.querySelectorAll<HTMLElement>(
+        "[data-circuit-region]"
+    ).forEach(region => {
+
+        const svg = region.querySelector<SVGSVGElement>(
+            "[data-circuit-svg]"
+        );
+
+        if (!svg) return;
+
+        const sections = Array.from(
+            region.querySelectorAll<HTMLElement>(
+                ":scope > section"
+            )
+        );
+
+        let tracker: ReturnType<typeof buildTrackingRoute> | null = null;
+        let rightBranches: SVGGElement[] = [];
+
+
+        function renderCircuit() {
+
+            if (!svg) return;
+
+            const regionRect = region.getBoundingClientRect();
+
+            const width = regionRect.width;
+            const height = regionRect.height;
+
+            if (!width || !height || !sections.length) return;
+
+            svg.setAttribute(
+                "viewBox",
+                `0 0 ${width} ${height}`
+            );
+
+            svg.replaceChildren();
+            tracker = null;
+            rightBranches = [];
+
+
+            /* Locate homepage sections */
+
+            const geometry = sections.map(section => {
+
+                const rect = section.getBoundingClientRect();
+
+                const content = section.querySelector(".home-inner");
+                const contentRect = content?.getBoundingClientRect();
+
+                const style = getComputedStyle(section);
+
+                const heading = section.querySelector("h1, h2");
+
+                const headingRect = heading?.getBoundingClientRect();
+
+                const transform = content
+                    ? getComputedStyle(content).transform
+                    : "none";
+
+                const lift = transform === "none"
+                    ? 0
+                    : new DOMMatrixReadOnly(transform).m42;
+
+                const anchorY = headingRect
+                    ? headingRect.top - regionRect.top
+                        + headingRect.height / 2 - lift
+                    : rect.top - regionRect.top + rect.height * 0.25;
+
+                return {
+                    top: rect.top - regionRect.top,
+                    height: rect.height,
+                    anchorY,
+
+                    left: contentRect
+                        ? contentRect.left - regionRect.left
+                        : rect.left - regionRect.left +
+                            parseFloat(style.paddingLeft),
+
+                    right: contentRect
+                        ? regionRect.right - contentRect.right
+                        : regionRect.right - rect.right +
+                            parseFloat(style.paddingRight)
+                };
+
+            });
+
+
+            /* Build the left and right circuit buses */
+
+            (["left", "right"] as const).forEach(
+                (side, sideIndex) => {
+
+                    const group = createSVG("g");
+
+                    if (side === "right") {
+                        group.setAttribute(
+                            "transform",
+                            `translate(${width}, 0) scale(-1, 1)`
+                        );
+                    }
+
+                    const available = Math.min(
+                        ...geometry.map(section => section[side])
+                    );
+
+                    if (available < 22) return;
+
+                    /* Compact responsive trace spacing */
+
+                    const edge = available < 40 ? 4 : 6;
+                    const pitch = available < 40 ? 3.5 : 5;
+
+                    const laneCount = 3;
+
+                    const lanes = Array.from(
+                        { length: laneCount },
+                        (_, index) => edge + index * pitch
+                    );
+
+
+                    /* Different routing rhythm on each side */
+
+                    const routingPattern = side === "left"
+                        ? [0.23, null, 0.64, 0.27, null]
+                        : [null, 0.57, 0.22, null, 0.51];
+
+                    const jog = available < 40 ? 3 : 5;
+
+
+                    /* Draw each parallel trace */
+                    let innerTrace: SVGPathElement | null = null;
+
+                    lanes.forEach((x, lane) => {
+
+                        let path = `M ${x} 0`;
+
+                        let cursor = 0;
+
+                        const endY =
+                            height - 12 - lane * 5 - sideIndex * 3;
+
+
+                        geometry.forEach((section, index) => {
+
+                            const fraction =
+                                routingPattern[index % routingPattern.length];
+
+                            if (fraction === null) return;
+
+                            const start =
+                                section.top + section.height * fraction;
+
+                            const span = Math.min(
+                                52,
+                                Math.max(20, section.height * 0.09)
+                            );
+
+                            const end = start + span;
+
+                            const direction =
+                                (index + sideIndex) % 2 === 0 ? 1 : -1;
+
+                            const offset = jog * direction;
+
+                            if (
+                                start <= cursor + 10 ||
+                                end + Math.abs(offset) >= endY - 10
+                            ) return;
+
+
+                            path += `
+                                L ${x} ${start}
+                                L ${x + offset} ${start + Math.abs(offset)}
+                                L ${x + offset} ${end}
+                                L ${x} ${end + Math.abs(offset)}
+                            `;
+
+                            cursor = end + Math.abs(offset);
+
+                        });
+
+
+                        /* Terminate the trace near the footer */
+
+                        path += ` L ${x} ${endY}`;
+
+
+                        /* Independent electrical pulses */
+
+                        const animate =
+                            (lane + sideIndex) % 2 === 0;
+
+                        const trace = drawTrace(
+                            group,
+                            path,
+                            animate
+                                ? {
+                                    length: 32,
+                                    gap: 720 + lane * 120,
+                                    duration: 9 + lane * 1.5,
+                                    delay: -lane * 2 - sideIndex * 3
+                                }
+                                : undefined
+                        );
+
+                        if (lane === laneCount - 1) {
+                            innerTrace = trace;
+                        }
+
+                        drawNode(group, x, endY);
+
+                    });
+
+                    svg.append(group);
+
+                    if (side === "left" && available >= 28) {
+
+                        const spineX =
+                            lanes[lanes.length - 1] +
+                            jog +
+                            (available < 40 ? 3 : 7);
+
+                        tracker = buildTrackingRoute(
+                            group,
+                            geometry,
+                            spineX,
+                            height
+                        );
+                        buildPeripheralDetails(
+                            group,
+                            geometry,
+                            tracker.path,
+                            "left"
+                        );
+
+                        group.append(tracker.node);
+
+                    }
+
+                    if (side === "right" && innerTrace) {
+
+                        rightBranches = buildRightBranches(
+                            group,
+                            geometry,
+                            innerTrace
+                        );
+
+                        buildPeripheralDetails(
+                            group,
+                            geometry,
+                            innerTrace,
+                            "right"
+                        );
+
+                    }
+
+                }
+            );
+
+            updateTracker();
+
+        }
+
+        function updateTracker() {
+
+            if (!tracker) return;
+
+            const rect = region.getBoundingClientRect();
+
+            const targetY = Math.max(
+                0,
+                Math.min(
+                    rect.height,
+                    window.innerHeight * 0.5 - rect.top
+                )
+            );
+
+            const nextIndex = tracker.stops.findIndex(
+                stop => stop.y >= targetY
+            );
+
+            let distance = 0;
+
+            if (nextIndex === -1) {
+
+                distance = tracker.totalLength;
+
+            } else if (nextIndex > 0) {
+
+                const previous = tracker.stops[nextIndex - 1];
+                const next = tracker.stops[nextIndex];
+
+                const progress = next.y === previous.y
+                    ? 1
+                    : (targetY - previous.y) / (next.y - previous.y);
+
+                const easedProgress =
+                    progress * progress * (3-2 * progress);
+
+                distance =
+                    previous.distance +
+                    (next.distance - previous.distance) * easedProgress;
+
+            }
+
+            distance = Math.max(
+                0,
+                Math.min(tracker.totalLength, distance)
+            );
+            
+            if (
+                tracker.previousDistance !== null &&
+                Math.abs(distance - tracker.previousDistance) < 0.05
+            ) {
+                return;
+            }
+
+            /* Position the moving node */
+
+            const point = tracker.path.getPointAtLength(distance);
+
+            tracker.node.setAttribute(
+                "transform",
+                `translate(${point.x}, ${point.y})`
+            );
+
+
+            /* Illuminate the entire previously travelled route */
+
+            tracker.trail.setAttribute(
+                "visibility",
+                distance > 0 ? "visible" : "hidden"
+            );
+
+            tracker.trail.setAttribute(
+                "stroke-dasharray",
+                `${distance} ${tracker.totalLength + 1}`
+            );
+
+
+            /* Bright electrical tail */
+
+            const tailLength = Math.min(75, distance);
+            const tailStart = Math.max(0, distance - tailLength);
+
+            tracker.tail.setAttribute(
+                "visibility",
+                tailLength > 0 ? "visible" : "hidden"
+            );
+
+            tracker.tail.setAttribute(
+                "stroke-dasharray",
+                `${tailLength} ${tracker.totalLength + 1}`
+            );
+
+            tracker.tail.setAttribute(
+                "stroke-dashoffset",
+                `${-tailStart}`
+            );
+
+
+            /* Detect physical terminal connections */
+
+            let connectedToTerminal = false;
+
+            const reducedMotion = window.matchMedia(
+                "(prefers-reduced-motion: reduce)"
+            ).matches;
+
+            tracker.terminals.forEach(terminal => {
+
+                const terminalDistance = Number(
+                    terminal.dataset.distance
+                );
+
+                const separation = Math.abs(
+                    distance - terminalDistance
+                );
+
+                const connected = separation <= 18;
+
+                const visited = distance >= terminalDistance;
+
+                const wasConnected = terminal.classList.contains(
+                    "is-connected"
+                );
+
+
+                /* Detect terminals passed between scroll frames */
+
+                const crossed =
+                    tracker.previousDistance !== null &&
+                    (
+                        (
+                            tracker.previousDistance < terminalDistance &&
+                            distance >= terminalDistance
+                        ) ||
+                        (
+                            tracker.previousDistance > terminalDistance &&
+                            distance <= terminalDistance
+                        )
+                    );
+
+
+                terminal.classList.toggle("is-visited", visited);
+
+                terminal.classList.toggle(
+                    "is-connected",
+                    connected
+                );
+
+                /* Synchronise the right-hand circuitry */
+
+                rightBranches.forEach(branch => {
+
+                    if (
+                        branch.dataset.sectionIndex ===
+                        terminal.dataset.sectionIndex
+                    ) {
+
+                        branch.classList.toggle(
+                            "is-visited",
+                            visited
+                        );
+
+                        branch.classList.toggle(
+                            "is-connected",
+                            connected
+                        );
+
+                    }
+
+                });
+
+                if (connected) {
+                    connectedToTerminal = true;
+                }
+
+
+                /* Emit electrical connection pulse */
+
+                if (
+                    !wasConnected &&
+                    (connected || crossed) &&
+                    !reducedMotion
+                ) {
+
+                    const ripple =
+                        terminal.querySelector<SVGCircleElement>(
+                            ".terminal-ripple"
+                        );
+
+                    if (ripple) {
+
+                        ripple.getAnimations().forEach(
+                            animation => animation.cancel()
+                        );
+
+                        ripple.animate(
+
+                            [
+                                {
+                                    opacity: 0.85,
+                                    transform: "scale(0.8)"
+                                },
+                                {
+                                    opacity: 0,
+                                    transform: "scale(2.8)"
+                                }
+                            ],
+
+                            {
+                                duration: 650,
+                                easing: "ease-out"
+                            }
+
+                        );
+
+                    }
+
+                }
+
+            });
+
+
+            /* Change the tracking node's appearance */
+
+            tracker.node.classList.toggle(
+                "is-connected",
+                connectedToTerminal
+            );
+
+            tracker.previousDistance = distance;
+
+        }
+
+
+        /* Responsive circuit reconstruction */
+
+        let renderFrame = 0;
+
+        function scheduleRender() {
+
+            cancelAnimationFrame(renderFrame);
+
+            renderFrame = requestAnimationFrame(renderCircuit);
+        }
+
+        const observer = new ResizeObserver(scheduleRender);
+
+        observer.observe(region);
+
+        sections.forEach(section => observer.observe(section));
+
+        window.addEventListener("resize", scheduleRender);
+
+        let scrollFrame = 0;
+
+        window.addEventListener("scroll", () => {
+
+            if (scrollFrame) return;
+
+            scrollFrame = requestAnimationFrame(() => {
+
+                updateTracker();
+
+                scrollFrame = 0;
+
+            });
+
+        }, { passive: true });
+
+        renderCircuit();
+
+    });
+
+</script>

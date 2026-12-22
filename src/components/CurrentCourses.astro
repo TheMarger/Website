@@ -1,0 +1,120 @@
+---
+import CourseIllustration from "./CourseIllustration.astro";
+import { currentCourses as courses } from "../data/courses";
+---
+
+<section id="courses" class="home-section home-courses">
+
+    <div class="home-inner" data-course-lab>
+
+        <!-- Section heading -->
+        <div class="courses-heading">
+
+            <h2 class="text-4xl font-bold tracking-tight text-navy">
+                Current courses.
+            </h2>
+
+            <a href="/academics" class="courses-all-link">
+                View all academics
+                <span>↗</span>
+            </a>
+
+        </div>
+
+        <!-- Academic modules -->
+        <div class="courses-grid">
+
+            {courses.map(course => (
+                <button
+                    type="button"
+                    class="course-tile glass-surface"
+                    data-glass-interactive
+                    data-course-preview={JSON.stringify(course)}
+                >
+
+                    <div class="course-information">
+
+                        <p class="course-code">
+                            {course.code}
+                        </p>
+
+                        <h3 class="course-title">
+                            {course.title}
+                        </h3>
+
+                        <span class="course-action">
+                            Preview course
+                            <span>↗</span>
+                        </span>
+
+                    </div>
+
+                    <CourseIllustration kind={course.kind} />
+
+                </button>
+            ))}
+
+        </div>
+
+        <!-- Temporary interactive course previews -->
+        <dialog
+            class="course-preview"
+            data-course-dialog
+            aria-labelledby="course-preview-title"
+        >
+
+            <form method="dialog">
+                <button class="course-close" aria-label="Close preview">
+                    ×
+                </button>
+            </form>
+
+            <p class="course-code" data-preview-code></p>
+
+            <h3 id="course-preview-title"></h3>
+
+            <p data-preview-description></p>
+
+        </dialog>
+
+    </div>
+
+</section>
+
+<script>
+    document.querySelectorAll("[data-course-lab]").forEach(lab => {
+
+        const dialog = lab.querySelector<HTMLDialogElement>(
+            "[data-course-dialog]"
+        );
+
+        if (!dialog) return;
+
+        lab.querySelectorAll<HTMLButtonElement>(
+            "[data-course-preview]"
+        ).forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                const course = JSON.parse(
+                    button.dataset.coursePreview ?? "{}"
+                );
+
+                const code = dialog.querySelector("[data-preview-code]");
+                const title = dialog.querySelector("#course-preview-title");
+                const description = dialog.querySelector(
+                    "[data-preview-description]"
+                );
+
+                if (code) code.textContent = course.code;
+                if (title) title.textContent = course.title;
+                if (description) description.textContent = course.description;
+
+                dialog.showModal();
+
+            });
+
+        });
+
+    });
+</script>

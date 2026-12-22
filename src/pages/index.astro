@@ -1,0 +1,96 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Hero from "../components/Hero.astro";
+import About from "../components/About.astro";
+import Purpose from "../components/Purpose.astro";
+import Currently from "../components/Currently.astro";
+import CircuitRails from "../components/CircuitRails.astro";
+import CurrentCourses from "../components/CurrentCourses.astro";
+import CurrentProjects from "../components/CurrentProjects.astro";
+
+import "../styles/home.css";
+---
+
+<BaseLayout title="Rafay Salman">
+
+    <div class="home-page" data-circuit-region>
+
+        <CircuitRails />
+
+        <Hero />
+
+        <About />
+
+        <Purpose />
+
+        <CurrentCourses />
+
+        <CurrentProjects />
+		
+
+    </div>
+
+</BaseLayout>
+
+<script>
+    const sectionContents =
+        document.querySelectorAll<HTMLElement>(
+            ".home-page .home-section:not(.home-hero) .home-inner"
+        );
+
+    if (
+        "IntersectionObserver" in window &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+
+        const observer = new IntersectionObserver(
+            entries => {
+
+                entries.forEach(entry => {
+
+                    if (entry.isIntersecting) {
+
+                        const content = entry.target as HTMLElement;
+
+                        content.dataset.reveal = "arriving";
+
+                        observer.unobserve(content);
+                    }
+
+                });
+
+            },
+
+            {
+                threshold: 0,
+                rootMargin: "0px 0px -60px 0px"
+            }
+        );
+
+        sectionContents.forEach(content => {
+
+            // Preserve content already visible on page load.
+
+            if (
+                content.getBoundingClientRect().top <
+                window.innerHeight
+            ) {
+                return;
+            }
+
+            content.dataset.reveal = "pending";
+
+            observer.observe(content);
+
+            // Reveal immediately if reached using the keyboard.
+
+            content.addEventListener("focusin", () => {
+                content.dataset.reveal = "revealed";
+
+                observer.unobserve(content);
+            }, { once: true });
+
+        });
+
+    }
+</script>

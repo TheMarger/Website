@@ -1,0 +1,1279 @@
+.home-page {
+    --home-ivory: #EFEEE6;
+    --home-grey: #E5E7E2;
+    --home-blue-grey: #E8EDEF;
+
+    --content-width: 1160px;
+
+    --section-padding: clamp(64px, 8vw, 120px);
+
+    --page-gutter: max(
+        clamp(28px, 8vw, 112px),
+        calc((100% - var(--content-width)) / 2)
+    );
+
+    position: relative;
+    isolation: isolate;
+
+    background-color: transparent;
+}
+
+/* Shared section structure */
+
+.home-section {
+    position: relative;
+    box-sizing: border-box;
+
+    width: 100%;
+
+    padding-inline: var(--page-gutter);
+    padding-block: var(--section-padding);
+}
+
+/* Content container */
+
+.home-inner {
+    position: relative;
+    z-index: 2;
+
+    max-width: var(--content-width);
+    margin-inline: auto;
+
+    width: 100%;
+}
+
+/* Shared two-column layout */
+
+.home-split {
+    display: grid;
+
+    grid-template-columns: repeat(
+        2,
+        minmax(0, 1fr)
+    );
+
+    align-items: center;
+
+    gap: clamp(32px, 5vw, 80px);
+}
+
+/* Hero proportions */
+
+.home-hero {
+    display: grid;
+    align-items: center;
+
+    min-height: clamp(560px, 76svh, 780px);
+
+    padding-block: clamp(48px, 6vw, 88px);
+}
+
+/* ========================================
+   ARCHITECTURAL SECTION MATERIALS
+   ======================================== */
+
+/* Hero — warm architectural ivory */
+
+.home-hero {
+    background: linear-gradient(
+        120deg,
+        rgba(246, 243, 234, 0.88),
+        rgba(226, 234, 238, 0.55)
+    );
+}
+
+
+/* About — frosted concrete and silver mist */
+
+.home-about {
+    background:
+        radial-gradient(
+            ellipse at 78% 45%,
+            rgba(255, 255, 255, 0.25),
+            transparent 55%
+        ),
+        linear-gradient(
+            115deg,
+            rgba(214, 221, 225, 0.88),
+            rgba(188, 205, 216, 0.82)
+        );
+}
+
+
+/* Purpose — illuminated porcelain glass */
+
+.home-purpose {
+    background:
+        radial-gradient(
+            ellipse at 78% 50%,
+            rgba(173, 205, 225, 0.38),
+            transparent 58%
+        ),
+        linear-gradient(
+            125deg,
+            rgba(249, 247, 237, 0.92),
+            rgba(232, 237, 235, 0.75)
+        );
+}
+
+
+/* Courses — glacier-blue laboratory */
+
+.home-courses {
+    background:
+        radial-gradient(
+            ellipse at 82% 10%,
+            rgba(255, 255, 255, 0.38),
+            transparent 60%
+        ),
+        linear-gradient(
+            125deg,
+            rgba(186, 210, 226, 0.88),
+            rgba(210, 225, 235, 0.85) 55%,
+            rgba(180, 205, 223, 0.78)
+        );
+}
+
+
+/* Projects — silver and indigo exhibition glass */
+
+.home-projects {
+    background:
+        radial-gradient(
+            ellipse at 25% 45%,
+            rgba(255, 255, 255, 0.40),
+            transparent 55%
+        ),
+        linear-gradient(
+            145deg,
+            rgba(235, 236, 231, 0.88),
+            rgba(207, 216, 228, 0.82)
+        );
+}
+
+
+/* Subtle glass seams */
+
+.home-about,
+.home-purpose,
+.home-courses,
+.home-projects {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.8),
+        inset 0 -1px 0 rgba(35, 54, 77, 0.035);
+}
+
+/* Circuit overlay */
+
+.home-page [data-circuit-svg] {
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Responsive layout */
+
+@media (max-width: 800px) {
+    .home-split {
+        grid-template-columns: 1fr;
+        gap: 36px;
+    }
+
+    .home-hero {
+        min-height: auto;
+    }
+}
+
+/* Hero typography */
+
+.home-hero h1 {
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    line-height: 1.05;
+}
+
+/* Desktop hero proportions */
+
+@media (min-width: 801px) {
+    .home-hero .home-split {
+        grid-template-columns:
+            minmax(0, 9fr)
+            minmax(0, 11fr);
+
+        gap: clamp(24px, 3vw, 56px);
+    }
+}
+
+/* About section proportions */
+
+@media (min-width: 801px) {
+    .home-about .home-split {
+        grid-template-columns:
+            minmax(0, 3fr)
+            minmax(0, 2fr);
+    }
+}
+
+/* Circular portrait */
+
+.home-portrait {
+    display: grid;
+    place-items: center;
+
+    justify-self: center;
+
+    width: min(100%, 280px);
+    aspect-ratio: 1;
+
+    border-radius: 50%;
+
+    background-color: #D2DDDF;
+
+    outline: 1px solid #9CAEB9;
+    outline-offset: 8px;
+
+    overflow: hidden;
+}
+
+.home-portrait img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+/* Purpose section buttons */
+
+/* ========================================
+   PURPOSE — INTERACTIVE CIRCUIT SELECTOR
+   ======================================== */
+
+/* Component layout */
+
+.purpose-layout {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 0.8fr)
+        minmax(64px, 0.32fr)
+        minmax(0, 1.2fr);
+
+    align-items: center;
+}
+
+.purpose-controls {
+    display: grid;
+    gap: 18px;
+}
+
+
+/* Input buttons */
+
+.purpose-button {
+    position: relative;
+    box-sizing: border-box;
+
+    width: 100%;
+    height: 60px;
+    padding-inline: 22px;
+
+    text-align: left;
+    font-size: 17px;
+    font-weight: 500;
+
+    color: #23364D;
+    background: transparent;
+
+    border: 1px solid #BEBFBE;
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.purpose-label {
+    display: inline-block;
+    transition: transform 0.25s ease;
+}
+
+.purpose-button:hover {
+    background: var(--input-tint, #DDE9EE);
+    border-color: var(--input-accent, #377DAD);
+
+    box-shadow: 0 4px 16px rgba(35, 54, 77, 0.06);
+}
+
+.purpose-button:hover .purpose-label {
+    transform: translateX(4px);
+}
+
+.purpose-button[aria-pressed="true"] {
+    background: var(--input-tint, #DDE9EE);
+    border-color: var(--input-accent, #377DAD);
+}
+
+.purpose-button:focus-visible {
+    outline: 2px solid var(--input-accent, #377DAD);
+    outline-offset: 4px;
+}
+
+
+/* Input terminals */
+
+.purpose-button::after {
+    content: "";
+
+    position: absolute;
+    right: -4px;
+    top: 50%;
+    z-index: 1;
+
+    transform: translateY(-50%);
+
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+    background: #9CA3AA;
+
+    transition:
+        background-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.purpose-button[aria-pressed="true"]::after {
+    background: var(--input-accent, #377DAD);
+    box-shadow: 0 0 10px var(--input-accent, #377DAD);
+}
+
+
+/* SVG circuit geometry */
+
+.purpose-wiring {
+    display: block;
+
+    width: 100%;
+    height: 216px;
+
+    overflow: visible;
+}
+
+.purpose-wire {
+    fill: none;
+
+    stroke: #A9B0B5;
+    stroke-width: 1.4;
+
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+
+/* Electrical signal */
+
+.purpose-signal {
+    fill: none;
+
+    stroke: var(--trace-accent, #377DAD);
+    stroke-width: 2.3;
+
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    stroke-dasharray: 100 100;
+    stroke-dashoffset: 100;
+
+    opacity: 0;
+}
+
+.purpose-signal[data-preview="true"]:not([data-active="true"]) {
+    opacity: 0.35;
+    stroke-dashoffset: 0;
+}
+
+.purpose-signal[data-active="true"] {
+    opacity: 1;
+
+    animation: purpose-electricity 0.5s ease-out forwards;
+}
+
+@keyframes purpose-electricity {
+    from {
+        stroke-dashoffset: 100;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+
+/* Output panel */
+
+.purpose-panel {
+    position: relative;
+
+    display: grid;
+    align-items: center;
+
+    min-height: 310px;
+    padding: clamp(26px, 3.5vw, 44px);
+}
+
+/* Output terminal */
+
+.purpose-panel::before {
+    content: "";
+
+    position: absolute;
+    left: -5px;
+    top: 50%;
+    z-index: 1;
+
+    transform: translateY(-50%);
+
+    width: 10px;
+    height: 10px;
+
+    border-radius: 50%;
+
+    background: var(--purpose-accent, #377DAD);
+    box-shadow: 0 0 12px var(--purpose-accent, #377DAD);
+
+    transition:
+        background-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+
+/* Explanation content */
+
+.purpose-description {
+    grid-area: 1 / 1;
+
+    visibility: hidden;
+    opacity: 0;
+}
+
+.purpose-description[data-active="true"] {
+    visibility: visible;
+    opacity: 1;
+
+    animation: purpose-reveal 0.4s ease-out 0.35s both;
+}
+
+.purpose-description h3 {
+    color: #23364D;
+
+    font-size: clamp(25px, 2.8vw, 34px);
+    font-weight: 600;
+
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+}
+
+.purpose-outcome {
+    margin-top: 24px;
+    padding-top: 18px;
+
+    border-top: 1px solid rgba(35, 54, 77, 0.15);
+
+    color: var(--purpose-accent, #377DAD);
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+@keyframes purpose-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* ========================================
+   RESPONSIVE LAYOUT
+   ======================================== */
+
+@media (max-width: 800px) {
+
+    .purpose-layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .purpose-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .purpose-button {
+        flex: 1 1 auto;
+        width: auto;
+
+        padding-inline: 12px;
+        text-align: center;
+    }
+
+    .purpose-wiring,
+    .purpose-button::after,
+    .purpose-panel::before {
+        display: none;
+    }
+
+    .purpose-description[data-active="true"] {
+        animation-delay: 0s;
+    }
+}
+
+
+/* ========================================
+   ACCESSIBILITY
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .purpose-button,
+    .purpose-label,
+    .purpose-button::after,
+    .purpose-panel,
+    .purpose-panel::before {
+        transition: none;
+    }
+
+    .purpose-button:hover .purpose-label {
+        transform: none;
+    }
+
+    .purpose-description[data-active="true"] {
+        animation: none;
+        opacity: 1;
+    }
+
+    .purpose-signal[data-active="true"] {
+        animation: none;
+
+        opacity: 1;
+        stroke-dashoffset: 0;
+    }
+}
+
+/* ========================================
+   ACADEMIC LABORATORY
+   ======================================== */
+
+.courses-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+.courses-all-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    color: #39779F;
+
+    transition: color 0.25s ease;
+}
+
+.courses-all-link span {
+    transition: transform 0.25s ease;
+}
+
+.courses-all-link:hover span {
+    transform: translate(3px, -3px);
+}
+
+
+/* Course grid */
+
+.courses-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+/* Large desktop */
+
+@media (min-width: 1280px) {
+    .courses-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 800px) {
+    .courses-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+}
+/* Glass course modules */
+
+.course-tile {
+    position: relative;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(90px, 0.65fr);
+
+    align-items: center;
+    gap: 14px;
+
+    width: 100%;
+    min-height: 190px;
+
+    padding: clamp(18px, 2.4vw, 28px);
+
+    text-align: left;
+
+    cursor: pointer;
+}
+
+.course-tile:focus-visible {
+    outline: 2px solid #39779F;
+    outline-offset: 4px;
+}
+
+.course-tile:active {
+    transform: translateY(-1px);
+}
+
+
+/* Card typography */
+
+.course-code {
+    font-family: monospace;
+    font-size: 13px;
+
+    color: #39779F;
+
+    margin-bottom: 12px;
+}
+
+.course-title {
+    color: #23364D;
+
+    font-size: clamp(18px, 2vw, 23px);
+    font-weight: 600;
+    line-height: 1.2;
+
+    letter-spacing: -0.025em;
+}
+
+.course-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-top: 22px;
+
+    font-size: 13px;
+    color: #52677B;
+}
+
+.course-action span {
+    transition: transform 0.3s ease;
+}
+
+.course-tile:is(:hover, :focus-visible) .course-action span {
+    transform: translate(4px, -4px);
+}
+
+
+/* Technical illustrations */
+
+.course-illustration {
+    width: 100%;
+    height: auto;
+
+    color: #52677B;
+
+    transition:
+        color 0.3s ease,
+        transform 0.4s ease;
+}
+
+.course-tile:is(:hover, :focus-visible) .course-illustration {
+    color: #39779F;
+    transform: scale(1.07);
+}
+
+.course-trace {
+    stroke: #438BC4;
+    stroke-width: 2;
+
+    stroke-dasharray: 100 100;
+    stroke-dashoffset: 100;
+
+    opacity: 0;
+
+    transition:
+        stroke-dashoffset 0.6s ease,
+        opacity 0.3s ease;
+}
+
+.course-tile:is(:hover, :focus-visible) .course-trace {
+    stroke-dashoffset: 0;
+    opacity: 1;
+}
+
+.crystal-atom {
+    transition: fill 0.3s ease;
+}
+
+.course-tile:is(:hover, :focus-visible) .crystal-atom {
+    fill: #719CB8;
+}
+
+.truss-load {
+    transition: transform 0.3s ease;
+}
+
+.course-tile:is(:hover, :focus-visible) .truss-load {
+    transform: translateY(5px);
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    .course-tile,
+    .course-action span,
+    .course-illustration,
+    .course-trace,
+    .crystal-atom,
+    .truss-load,
+    .courses-all-link span {
+        transition: none;
+        transform: none !important;
+    }
+
+}
+.course-preview {
+    position: fixed;
+    inset: 0;
+
+    margin: auto;
+    padding: 32px;
+
+    width: min(calc(100% - 40px), 440px);
+
+    background: #EFEEE6;
+    color: #23364D;
+
+    border: 1px solid #91B0C4;
+    border-radius: 12px;
+}
+
+.course-preview::backdrop {
+    background: rgba(23, 40, 61, 0.3);
+    backdrop-filter: blur(4px);
+}
+
+.course-preview h3 {
+    font-size: 26px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.course-close {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+
+    font-size: 24px;
+    cursor: pointer;
+}
+
+/* ========================================
+   INTERACTIVE PROJECT GALLERY
+   ======================================== */
+
+.projects-heading {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+
+    margin-bottom: 40px;
+}
+
+
+/* Expandable project selectors */
+
+.project-selectors {
+    display: flex;
+    gap: 12px;
+
+    margin-bottom: 24px;
+}
+
+.project-selector {
+    display: grid;
+    gap: 8px;
+
+    flex: 1 1 0;
+    min-width: 0;
+
+    padding: 22px 18px;
+
+    text-align: left;
+
+    background: rgba(255, 255, 255, 0.25);
+
+    border: 1px solid #BEBFBE;
+    border-radius: 9px;
+
+    cursor: pointer;
+
+    transition:
+        flex-grow 0.4s ease,
+        background-color 0.3s ease,
+        transform 0.3s ease,
+        border-color 0.3s ease;
+}
+
+.project-selector:hover {
+    transform: translateY(-3px);
+    border-color: #719CB8;
+}
+
+.project-selector[aria-pressed="true"] {
+    flex-grow: 1.6;
+
+    background: #DCE6EA;
+    border-color: #719CB8;
+}
+
+.project-selector-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: #23364D;
+}
+
+.project-selector-category {
+    font-size: 12px;
+    color: #62666B;
+}
+
+
+/* Shared exhibition area */
+
+.project-stage {
+    display: grid;
+    overflow: hidden;
+}
+
+.project-exhibit {
+    grid-area: 1 / 1;
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1.2fr)
+        minmax(0, 0.8fr);
+
+    gap: clamp(24px, 4vw, 56px);
+    align-items: center;
+
+    padding: clamp(24px, 4vw, 48px);
+
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.project-exhibit[data-active="true"] {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+
+    animation: project-enter 0.5s ease-out;
+}
+
+@keyframes project-enter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* Project visuals */
+
+.project-visual {
+    min-width: 0;
+}
+
+.project-diagram,
+.project-image {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.project-image {
+    max-height: 320px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+
+/* Project information */
+
+.project-category {
+    margin-bottom: 12px;
+
+    font-family: monospace;
+    font-size: 12px;
+    color: #39779F;
+}
+
+.project-title {
+    margin-bottom: 18px;
+
+    font-size: clamp(25px, 3vw, 36px);
+    font-weight: 600;
+
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+
+    color: #23364D;
+}
+
+.project-summary {
+    color: #62666B;
+    line-height: 1.7;
+}
+
+.project-explore {
+    display: inline-flex;
+    margin-top: 24px;
+
+    color: #39779F;
+    font-weight: 500;
+}
+
+
+/* Simulation controls */
+
+.project-demo-controls {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.project-demo-controls button {
+    padding: 8px 16px;
+
+    border: 1px solid #BEBFBE;
+    border-radius: 5px;
+
+    color: #23364D;
+    cursor: pointer;
+    text-transform: capitalize;
+
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease;
+}
+
+.project-demo-controls button:hover {
+    background: #DCE6EA;
+}
+
+.project-demo-controls button[aria-pressed="true"] {
+    background: #23364D;
+    color: #EFEEE6;
+}
+
+.project-selector:focus-visible,
+.project-demo-controls button:focus-visible {
+    outline: 2px solid #39779F;
+    outline-offset: 4px;
+}
+
+
+/* Mobile layout */
+
+@media (max-width: 800px) {
+
+    .project-selectors {
+        flex-wrap: wrap;
+    }
+
+    .project-selector,
+    .project-selector[aria-pressed="true"] {
+        flex: 1 1 140px;
+    }
+
+    .project-exhibit {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .project-selector,
+    .project-demo-controls button {
+        transition: none;
+        transform: none;
+    }
+
+    .project-exhibit[data-active="true"] {
+        animation: none;
+    }
+}
+
+
+#projects.home-section {
+    padding-bottom: clamp(40px, 4vw, 64px);
+}
+
+.purpose-panel.glass-surface {
+    --glass-fill: color-mix(
+        in srgb,
+        var(--purpose-tint, #DDE9EE) 70%,
+        transparent
+    );
+
+    --glass-edge: color-mix(
+        in srgb,
+        var(--purpose-accent, #719CB8) 45%,
+        white
+    );
+
+    transition:
+        background-color 0.45s ease,
+        border-color 0.45s ease;
+}
+
+@media (min-width: 801px) and (max-width: 1100px) {
+    .home-hero .site-button {
+        padding: 11px 15px;
+        font-size: 14px;
+        gap: 8px;
+    }
+}
+
+/* ========================================
+   TECHNICAL SURFACE TEXTURES
+   ======================================== */
+
+.home-about::before,
+.home-courses::before,
+.home-projects::before {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    z-index: 0;
+    pointer-events: none;
+}
+
+
+/* About — precision dot matrix */
+
+.home-about::before {
+    background-image: radial-gradient(
+        circle,
+        rgba(96, 122, 143, 0.38) 0.8px,
+        transparent 1px
+    );
+
+    background-size: 14px 14px;
+
+    mask-image: radial-gradient(
+        ellipse at 77% 50%,
+        black 12%,
+        transparent 58%
+    );
+}
+
+
+/* Academics — engineering drawing grid */
+
+.home-courses::before {
+    background-image:
+        linear-gradient(
+            rgba(112, 144, 168, 0.12) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(112, 144, 168, 0.12) 1px,
+            transparent 1px
+        );
+
+    background-size: 24px 24px;
+
+    mask-image: linear-gradient(
+        to bottom,
+        transparent,
+        black 18%,
+        black 82%,
+        transparent
+    );
+}
+
+
+/* Projects — wide drafting guides */
+
+.home-projects::before {
+    background-image: repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 79px,
+        rgba(112, 144, 168, 0.13) 79px,
+        rgba(112, 144, 168, 0.13) 80px
+    );
+
+    mask-image: linear-gradient(
+        90deg,
+        transparent,
+        black 15%,
+        black 85%,
+        transparent
+    );
+}
+
+
+/* Adapt the portrait texture on mobile */
+
+@media (max-width: 800px) {
+    .home-about::before {
+        mask-image: radial-gradient(
+            ellipse at 50% 78%,
+            black 12%,
+            transparent 55%
+        );
+    }
+}
+
+/* ========================================
+   SCROLL-TRIGGERED SECTION ARRIVAL
+   ======================================== */
+
+.home-inner[data-reveal="pending"] {
+    opacity: 0;
+}
+
+.home-inner[data-reveal="arriving"] {
+    animation: section-arrival 1.5s
+        cubic-bezier(0.2, 0.7, 0.25, 1);
+}
+
+@keyframes section-arrival {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* Maintain keyboard accessibility */
+
+.home-inner[data-reveal="pending"]:focus-within {
+    opacity: 1;
+}
+
+
+/* Respect reduced-motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+    .home-inner[data-reveal] {
+        opacity: 1;
+        animation: none;
+        transform: none;
+    }
+}
+
+@media print {
+    .home-inner[data-reveal] {
+        opacity: 1;
+        animation: none;
+    }
+}
+
+/* ========================================
+   APS100 — ENGINEERING COMPASS
+   ======================================== */
+
+.compass-needle {
+    transform-box: view-box;
+    transform-origin: 50% 50%;
+
+    transform: rotate(-35deg);
+
+    transition:
+        transform 0.9s
+        cubic-bezier(0.2, 0.8, 0.2, 1.15);
+}
+
+.course-tile:is(:hover, :focus-visible) .compass-needle {
+    transform: rotate(35deg);
+}
+
+
+/* ========================================
+   APS163 — CALCULUS
+   ======================================== */
+
+.calculus-area {
+    opacity: 0.17;
+
+    transition: opacity 0.6s ease;
+}
+
+.course-tile:is(:hover, :focus-visible) .calculus-area {
+    opacity: 0.55;
+}
+
+
+/* Reduced-motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .compass-needle,
+    .calculus-area {
+        transition: none;
+    }
+
+    .course-tile:is(:hover, :focus-visible) .compass-needle {
+        transform: rotate(-35deg);
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .purpose-panel.glass-surface {
+        transition: none;
+    }
+}

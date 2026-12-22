@@ -1,0 +1,149 @@
+---
+import { featuredProjects } from "../data/projects";
+import ProjectPreview from "./ProjectPreview.astro";
+---
+
+{featuredProjects.length > 0 && (
+
+    <section id="projects" class="home-section home-projects">
+
+        <div class="home-inner" data-project-gallery>
+
+            <!-- Section heading -->
+            <div class="projects-heading">
+
+                <h2 class="text-4xl font-bold tracking-tight text-navy">
+                    Current projects.
+                </h2>
+
+                <a href="/projects" class="courses-all-link">
+                    View all projects
+                    <span>↗</span>
+                </a>
+
+            </div>
+
+            <!-- Expandable project selectors -->
+            <div class="project-selectors" role="group" aria-label="Featured projects">
+
+                {featuredProjects.map((project, index) => (
+                    <button
+                        type="button"
+                        class="project-selector"
+                        data-project-select={project.slug}
+                        aria-pressed={index === 0 ? "true" : "false"}
+                        aria-controls={`exhibit-${project.slug}`}
+                    >
+
+                        <span class="project-selector-title">
+                            {project.title}
+                        </span>
+
+                        <span class="project-selector-category">
+                            {project.category}
+                        </span>
+
+                    </button>
+                ))}
+
+            </div>
+
+            <!-- Interactive exhibition area -->
+            <div class="project-stage glass-surface">
+
+                {featuredProjects.map((project, index) => (
+                    <article
+                        id={`exhibit-${project.slug}`}
+                        class="project-exhibit"
+                        data-project-exhibit={project.slug}
+                        data-active={index === 0 ? "true" : "false"}
+                        aria-hidden={index === 0 ? "false" : "true"}
+                        inert={index !== 0}
+                    >
+
+                        <div class="project-visual">
+                            <ProjectPreview preview={project.preview} />
+                        </div>
+
+                        <div class="project-details">
+
+                            <p class="project-category">
+                                {project.category}
+                            </p>
+
+                            <h3 class="project-title">
+                                {project.title}
+                            </h3>
+
+                            <p class="project-summary">
+                                {project.summary}
+                            </p>
+
+                            {project.href && (
+                                <a
+                                    href={project.href}
+                                    class="project-explore"
+                                >
+                                    Explore project ↗
+                                </a>
+                            )}
+
+                        </div>
+
+                    </article>
+                ))}
+
+            </div>
+
+        </div>
+
+    </section>
+
+)}
+
+<script>
+    document.querySelectorAll("[data-project-gallery]").forEach(gallery => {
+
+        const selectors = gallery.querySelectorAll<HTMLButtonElement>(
+            "[data-project-select]"
+        );
+
+        const exhibits = gallery.querySelectorAll<HTMLElement>(
+            "[data-project-exhibit]"
+        );
+
+        selectors.forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                const selected = button.dataset.projectSelect;
+
+                selectors.forEach(item => {
+                    item.setAttribute(
+                        "aria-pressed",
+                        String(item === button)
+                    );
+                });
+
+                exhibits.forEach(exhibit => {
+
+                    const active =
+                        exhibit.dataset.projectExhibit === selected;
+
+                    exhibit.dataset.active = String(active);
+
+                    exhibit.setAttribute(
+                        "aria-hidden",
+                        String(!active)
+                    );
+
+                    exhibit.inert = !active;
+
+                });
+
+            });
+
+        });
+
+    });
+</script>
