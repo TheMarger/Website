@@ -253,4 +253,171 @@ const { kind } = Astro.props;
         </g>
     )}
 
+    <!-- Programming -->
+
+    {kind === "code" && (
+
+        <g>
+
+            <rect x="12" y="18" width="116" height="74" rx="5" />
+
+            <path d="M 12 33 H 128" opacity="0.5" />
+
+            <path d="
+                M 43 46 L 28 60 L 43 74
+                M 97 46 L 112 60 L 97 74
+                M 78 43 L 62 77
+            " />
+
+        </g>
+
+    )}
+
+    <!-- Electrical circuits -->
+
+    {kind === "circuit" && (
+
+        <g>
+
+            <path d="
+                M 30 45 V 25 H 49
+                L 55 15
+                L 65 35
+                L 75 15
+                L 85 35
+                L 91 25
+                H 111 V 85 H 30 V 61
+            " />
+
+            <path d="
+                M 17 45 H 43
+                M 23 61 H 37
+            " />
+
+            <circle cx="111" cy="55" r="5" fill="#A9C5D8" />
+
+        </g>
+
+    )}
+
+    <!-- Digital logic -->
+
+    {kind === "logic" && (
+
+        <g>
+
+            <path d="
+                M 42 27
+                H 68
+                A 28 28 0 0 1 68 83
+                H 42
+                Z
+            " />
+
+            <path d="
+                M 13 42 H 42
+                M 13 68 H 42
+                M 96 55 H 128
+            " />
+
+            <circle cx="13" cy="42" r="3" fill="currentColor" />
+            <circle cx="13" cy="68" r="3" fill="currentColor" />
+            <circle cx="128" cy="55" r="3" fill="currentColor" />
+
+        </g>
+
+    )}
+
+    <!-- Signals and waves -->
+
+    {kind === "wave" && (
+
+        <g>
+
+            <path
+                d="M 8 55 H 133 M 19 12 V 98"
+                opacity="0.4"
+            />
+
+            <path d="
+                M 19 55
+                C 30 55 30 17 51 17
+                S 73 93 94 93
+                S 116 55 132 55
+            " />
+
+            <path
+                d="M 51 17 V 55 M 94 93 V 55"
+                stroke-dasharray="4 5"
+                opacity="0.5"
+            />
+
+        </g>
+
+    )}
+
+    <!-- Electric and magnetic fields -->
+
+    {kind === "field" && (
+
+        <g>
+
+            <circle cx="30" cy="55" r="11" fill="#D2E0ED" />
+            <circle cx="110" cy="55" r="11" fill="#D2E0ED" />
+
+            <path d="
+                M 25 55 H 35
+                M 30 50 V 60
+                M 105 55 H 115
+            " />
+
+            <path d="
+                M 34 44 Q 70 -8 106 44
+                M 39 49 Q 70 15 101 49
+                M 41 55 H 99
+                M 39 61 Q 70 95 101 61
+                M 34 66 Q 70 118 106 66
+            " />
+
+        </g>
+
+    )}
+
+    <!-- Computer organization -->
+
+    {kind === "processor" && (
+
+        <g>
+
+            <rect x="40" y="25" width="60" height="60" rx="4" />
+
+            <rect
+                x="50"
+                y="35"
+                width="40"
+                height="40"
+                rx="2"
+                fill="#D2E0ED"
+            />
+
+            {Array.from({ length: 5 }, (_, i) => (
+
+                <path d={`
+                    M ${48 + i * 11} 15 V 25
+                    M ${48 + i * 11} 85 V 95
+                    M 30 ${33 + i * 11} H 40
+                    M 100 ${33 + i * 11} H 110
+                `} />
+
+            ))}
+
+            <path
+                d="M 58 45 H 82 M 58 55 H 75 M 58 65 H 82"
+                opacity="0.7"
+            />
+
+        </g>
+
+    )}
+
 </svg>

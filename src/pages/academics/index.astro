@@ -1,0 +1,424 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import AcademicCoursePreview from "../../components/AcademicCoursePreview.astro";
+import {
+    academicYears,
+    getCoursesByYear,
+    featuredTerm
+} from "../../data/courses";
+
+import AcademicCircuit from "../../components/AcademicCircuit.astro";
+import AcademicCourseCard from "../../components/AcademicCourseCard.astro";
+import "../../styles/academics.css";
+---
+
+<BaseLayout title="Academics | Rafay Salman">
+
+    <div
+        class="academics-page"
+        data-academic-explorer
+        data-active-view="circuit"
+        data-active-year={featuredTerm.year}
+    >
+
+        <h1 class="sr-only">Academics</h1>
+
+        <!-- Floating workspace toolbar -->
+        <div class="academic-toolbar">
+
+            <!-- Academic year filters -->
+            <div
+                class="academic-year-filter"
+                role="group"
+                aria-label="Filter by academic year"
+            >
+
+                <button
+                    type="button"
+                    class="academic-year-button"
+                    data-academic-year="all"
+                    aria-pressed="false"
+                    style="--year-accent: #647792"
+                >
+                    All years
+                </button>
+
+                {academicYears.map(year => (
+                    <button
+                        type="button"
+                        class="academic-year-button"
+                        data-academic-year={year.year}
+                        aria-pressed={
+                            year.year === featuredTerm.year
+                                ? "true"
+                                : "false"
+                        }
+                        style={`--year-accent: ${year.color}`}
+                    >
+                        <span
+                            class="academic-year-dot"
+                            aria-hidden="true"
+                        ></span>
+
+                        {year.label}
+                    </button>
+                ))}
+
+            </div>
+
+            <!-- Circuit / Atlas selector -->
+            <div
+                class="academic-view-switch"
+                role="group"
+                aria-label="Academic view"
+            >
+
+                <span
+                    class="academic-view-indicator"
+                    aria-hidden="true"
+                ></span>
+
+                <button
+                    type="button"
+                    class="academic-view-button"
+                    data-academic-view="circuit"
+                    aria-pressed="true"
+                    aria-controls="academic-circuit"
+                >
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        aria-hidden="true"
+                    >
+                        <rect
+                            x="7"
+                            y="7"
+                            width="10"
+                            height="10"
+                            rx="2"
+                        />
+
+                        <path d="
+                            M 10 3 V 7
+                            M 14 3 V 7
+                            M 10 17 V 21
+                            M 14 17 V 21
+                            M 3 10 H 7
+                            M 3 14 H 7
+                            M 17 10 H 21
+                            M 17 14 H 21
+                        " />
+                    </svg>
+
+                    Circuit
+                </button>
+
+                <button
+                    type="button"
+                    class="academic-view-button"
+                    data-academic-view="atlas"
+                    aria-pressed="false"
+                    aria-controls="academic-atlas"
+                >
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        aria-hidden="true"
+                    >
+                        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                    </svg>
+
+                    Atlas
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- Circuit workspace -->
+        <section
+            id="academic-circuit"
+            class="academic-archive academic-circuit"
+            data-academic-panel="circuit"
+            data-academic-camera
+            data-lenis-prevent
+            aria-label="Academic circuit"
+        >
+
+            <AcademicCircuit />
+
+            <!-- Floating course preview -->
+            <AcademicCoursePreview />
+
+            <!-- Camera controls -->
+            <div
+                class="academic-camera-controls"
+                role="group"
+                aria-label="Camera controls"
+            >
+
+                <button
+                    type="button"
+                    data-camera-action="in"
+                    aria-label="Zoom in"
+                    title="Zoom in"
+                >
+                    +
+                </button>
+
+                <button
+                    type="button"
+                    data-camera-action="out"
+                    aria-label="Zoom out"
+                    title="Zoom out"
+                >
+                    −
+                </button>
+
+                <button
+                    type="button"
+                    data-camera-action="fit"
+                    aria-label="Fit entire circuit"
+                    title="Fit entire circuit"
+                >
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        aria-hidden="true"
+                    >
+                        <path d="
+                            M 9 3 H 3 V 9
+                            M 15 3 H 21 V 9
+                            M 21 15 V 21 H 15
+                            M 9 21 H 3 V 15
+                        " />
+                    </svg>
+                </button>
+
+                <span
+                    class="academic-camera-scale"
+                    data-camera-scale
+                    aria-hidden="true"
+                >
+                    100%
+                </span>
+
+            </div>
+
+            <p class="academic-camera-hint">
+                Drag to explore · Scroll or pinch to zoom
+            </p>
+
+        </section>
+
+        <!-- Atlas view -->
+        <section
+            id="academic-atlas"
+            class="academic-archive"
+            data-academic-panel="atlas"
+            aria-label="Academic atlas"
+            hidden
+        >
+
+            {academicYears.map(year => {
+                const yearCourses = getCoursesByYear(year.year);
+
+                return (
+                    <div
+                        class="academic-year"
+                        data-atlas-year={year.year}
+                    >
+
+                        <h2 style={{ color: year.color }}>
+                            {year.label}
+                        </h2>
+
+                        {yearCourses.length > 0 ? (
+                            <div class="academic-atlas-grid">
+
+                                {yearCourses.map(course => (
+                                    <AcademicCourseCard
+                                        course={course}
+                                        variant="atlas"
+                                    />
+                                ))}
+
+                            </div>
+                        ) : (
+                            <p>Future coursework</p>
+                        )}
+
+                    </div>
+                );
+            })}
+
+        </section>
+
+    </div>
+
+</BaseLayout>
+
+<script>
+    import { mountAcademicCamera } from "../../scripts/academicCamera";
+
+    document.querySelectorAll<HTMLElement>(
+        "[data-academic-explorer]"
+    ).forEach(explorer => {
+
+        // Workspace dimensions
+
+        function resizeWorkspace() {
+
+            const offset =
+                explorer.getBoundingClientRect().top +
+                window.scrollY;
+
+            explorer.style.setProperty(
+                "--academic-top-offset",
+                `${Math.max(0, offset)}px`
+            );
+
+        }
+
+        resizeWorkspace();
+        window.addEventListener("resize", resizeWorkspace);
+
+        // Camera initialization
+
+        const viewport = explorer.querySelector<HTMLElement>(
+            "[data-academic-camera]"
+        );
+
+        const camera = viewport
+            ? mountAcademicCamera(viewport)
+            : undefined;
+
+        // Interface elements
+
+        const viewButtons =
+            explorer.querySelectorAll<HTMLButtonElement>(
+                "[data-academic-view]"
+            );
+
+        const panels =
+            explorer.querySelectorAll<HTMLElement>(
+                "[data-academic-panel]"
+            );
+
+        const yearButtons =
+            explorer.querySelectorAll<HTMLButtonElement>(
+                "[data-academic-year]"
+            );
+
+        const atlasYears =
+            explorer.querySelectorAll<HTMLElement>(
+                "[data-atlas-year]"
+            );
+
+        // Shared button state management
+
+        function updatePressedState(
+            buttons: NodeListOf<HTMLButtonElement>,
+            dataKey: "academicView" | "academicYear",
+            value: string
+        ) {
+
+            buttons.forEach(button => {
+
+                button.setAttribute(
+                    "aria-pressed",
+                    String(button.dataset[dataKey] === value)
+                );
+
+            });
+
+        }
+
+        // Circuit / Atlas switching
+
+        function setView(view: string) {
+
+            explorer.dataset.activeView = view;
+
+            updatePressedState(
+                viewButtons,
+                "academicView",
+                view
+            );
+
+            panels.forEach(panel => {
+                panel.hidden =
+                    panel.dataset.academicPanel !== view;
+            });
+
+        }
+
+        viewButtons.forEach(button => {
+
+            button.addEventListener("click", () => {
+                const view = button.dataset.academicView;
+
+                if (view) setView(view);
+            });
+
+        });
+
+        // Academic year filtering
+
+        function setYear(
+            year: string,
+            immediate = false
+        ) {
+
+            explorer.dataset.activeYear = year;
+
+            updatePressedState(
+                yearButtons,
+                "academicYear",
+                year
+            );
+
+            atlasYears.forEach(section => {
+
+                section.hidden =
+                    year !== "all" &&
+                    section.dataset.atlasYear !== year;
+
+            });
+
+            camera?.focusYear(
+                year,
+                immediate ||
+                explorer.dataset.activeView === "atlas"
+            );
+
+        }
+
+        yearButtons.forEach(button => {
+
+            button.addEventListener("click", () => {
+                const year = button.dataset.academicYear;
+
+                if (year) setYear(year);
+            });
+
+        });
+
+        // Focus the featured academic year on initialization
+
+        setYear(
+            explorer.dataset.activeYear ?? "all",
+            true
+        );
+
+    });
+</script>

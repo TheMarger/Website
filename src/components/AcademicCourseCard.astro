@@ -1,0 +1,82 @@
+---
+import CourseIllustration from "./CourseIllustration.astro";
+
+import {
+    academicYears,
+    getCourseStatus,
+    type Course
+} from "../data/courses";
+
+interface Props {
+    course: Course;
+    variant?: "circuit" | "atlas";
+}
+
+const {
+    course,
+    variant = "atlas"
+} = Astro.props;
+
+const accent =
+    academicYears.find(
+        year => year.year === course.year
+    )?.color ?? "#507FA7";
+
+const status = getCourseStatus(course);
+---
+
+<article
+    class:list={[
+        "academic-course-card",
+        `academic-course-card--${variant}`
+    ]}
+    data-course-status={status}
+    style={`--course-accent: ${accent}`}
+>
+
+    <div class="academic-card-identity">
+
+        <div class="academic-card-top">
+
+            <span class="academic-card-code">
+                {course.code}
+            </span>
+
+            <div class="academic-card-state">
+
+                <span class="academic-card-status">
+
+                    {status === "current"
+                        ? "Current"
+                        : status === "planned"
+                            ? "Planned"
+                            : "Previous"}
+
+                </span>
+
+                <span
+                    class="academic-card-terminal"
+                    aria-hidden="true"
+                ></span>
+
+            </div>
+
+        </div>
+
+        <h3 class="academic-card-title">
+            {course.title}
+        </h3>
+
+    </div>
+
+    <div class="academic-card-detail">
+
+        <CourseIllustration kind={course.kind} />
+
+        <p class="academic-card-description">
+            {course.description}
+        </p>
+
+    </div>
+
+</article>

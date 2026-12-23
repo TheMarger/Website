@@ -1,0 +1,196 @@
+---
+const pinCount = 12;
+const pinPitch = 18;
+
+const pinPositions = Array.from(
+    { length: pinCount },
+    (_, index) =>
+        (index - (pinCount - 1) / 2) * pinPitch
+);
+
+const sides = [0, 90, 180, 270];
+
+const components = [
+    { x: -138, y: -138 },
+    { x: 138, y: -138 },
+    { x: 138, y: 138 },
+    { x: -138, y: 138 }
+];
+---
+
+<g class="academic-processor">
+
+    <defs>
+
+        <linearGradient
+            id="academic-chip-body"
+            x1="0%"
+            y1="0%"
+            x2="100%"
+            y2="100%"
+        >
+            <stop offset="0%" stop-color="#43576F" />
+            <stop offset="100%" stop-color="#17283D" />
+        </linearGradient>
+
+        <linearGradient id="academic-pin-metal">
+            <stop offset="0%" stop-color="#8799A8" />
+            <stop offset="50%" stop-color="#D8E0E6" />
+            <stop offset="100%" stop-color="#97A8B5" />
+        </linearGradient>
+
+    </defs>
+
+    { sides.map(rotation => (
+
+        <g transform={`rotate(${rotation})`}>
+
+            {pinPositions.map(position => (
+
+                <g>
+
+                    <!-- PCB solder pad -->
+                    <rect
+                        x={position - 8}
+                        y="-158"
+                        width="16"
+                        height="27"
+                        rx="2"
+                        fill="#A9BBC9"
+                        stroke="#8093A5"
+                        stroke-width="1"
+                    />
+
+                    <!-- Metallic processor pin -->
+                    <rect
+                        x={position - 6}
+                        y="-152"
+                        width="12"
+                        height="44"
+                        rx="2"
+                        fill="url(#academic-pin-metal)"
+                        stroke="#8596A5"
+                        stroke-width="1"
+                    />
+
+                </g>
+
+            ))}
+
+        </g>
+
+    ))}
+
+    {components.map(component => (
+
+        <g transform={`translate(${component.x} ${component.y})`}>
+
+            <!-- Solder pads -->
+            <rect
+                x="-19"
+                y="-9"
+                width="38"
+                height="18"
+                rx="2"
+                fill="#B0BEC9"
+            />
+
+            <!-- Component body -->
+            <rect
+                x="-15"
+                y="-7"
+                width="30"
+                height="14"
+                rx="2"
+                fill="#52677B"
+            />
+
+            <!-- Metallic terminals -->
+            <rect
+                x="-15"
+                y="-7"
+                width="7"
+                height="14"
+                fill="#C5CFD6"
+            />
+
+            <rect
+                x="8"
+                y="-7"
+                width="7"
+                height="14"
+                fill="#C5CFD6"
+            />
+
+        </g>
+
+    ))}
+
+    <!-- Package depth -->
+    <rect
+        x="-112"
+        y="-107"
+        width="224"
+        height="224"
+        rx="10"
+        fill="#17283D"
+        opacity="0.2"
+    />
+
+    <!-- Main processor package -->
+    <rect
+        x="-112"
+        y="-112"
+        width="224"
+        height="224"
+        rx="10"
+        fill="url(#academic-chip-body)"
+        stroke="#17283D"
+        stroke-width="2"
+    />
+
+    <!-- Recessed inner surface -->
+    <rect
+        x="-96"
+        y="-96"
+        width="192"
+        height="192"
+        rx="6"
+        fill="#30445B"
+        stroke="#71869A"
+        stroke-width="2"
+    />
+
+    <!-- Pin 1 orientation marker -->
+    <circle
+        cx="-81"
+        cy="-81"
+        r="7"
+        fill="#A9BECE"
+    />
+
+    <!-- Processor emblem -->
+    <text
+        x="0"
+        y="12"
+        text-anchor="middle"
+        font-size="62"
+        font-weight="700"
+        fill="#E3EBF2"
+    >
+        RS
+    </text>
+
+    <text
+        x="0"
+        y="44"
+        text-anchor="middle"
+        font-size="13"
+        font-family="monospace"
+        letter-spacing="4"
+        fill="#A9BECE"
+    >
+        ACADEMIC CORE
+    </text>
+
+</g>

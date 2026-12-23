@@ -1,0 +1,151 @@
+---
+---
+
+<!-- Electrical connection layer -->
+
+<svg
+    class="academic-preview-connection"
+    data-preview-connection
+    aria-hidden="true"
+>
+
+    <!-- Soft electrical glow -->
+
+    <path
+        class="preview-wire-glow"
+        data-preview-wire
+        pathLength="100"
+    />
+
+    <!-- Main PCB trace -->
+
+    <path
+        class="preview-wire"
+        data-preview-wire
+        pathLength="100"
+    />
+
+    <!-- Travelling electrical signal -->
+
+    <path
+        class="preview-wire-signal"
+        data-preview-wire
+        pathLength="100"
+    />
+
+    <!-- Course terminal -->
+
+    <circle
+        class="preview-source-halo"
+        data-preview-source
+        r="9"
+    />
+
+    <circle
+        class="preview-source"
+        data-preview-source
+        r="3.5"
+    />
+
+    <!-- Glass panel terminal -->
+
+    <circle
+        class="preview-destination"
+        data-preview-destination
+        r="3.5"
+    />
+
+</svg>
+
+<aside
+    class="academic-preview"
+    data-academic-preview
+    aria-label="Course preview"
+    aria-hidden="true"
+>
+
+    <!-- Glass reflection -->
+
+    <div
+        class="academic-preview-reflection"
+        aria-hidden="true"
+    ></div>
+
+    <!-- Header -->
+
+    <div class="academic-preview-header">
+
+        <span
+            class="academic-preview-code"
+            data-preview-code
+        ></span>
+
+        <span class="academic-preview-status">
+
+            <span
+                class="academic-preview-status-light"
+                aria-hidden="true"
+            ></span>
+
+            <span data-preview-status></span>
+
+        </span>
+
+    </div>
+
+    <!-- Course information -->
+
+    <div class="academic-preview-content">
+
+        <h3
+            class="academic-preview-title"
+            data-preview-title
+        ></h3>
+
+        <p
+            class="academic-preview-description"
+            data-preview-description
+        ></p>
+
+    </div>
+
+    <!-- Footer -->
+
+    <div class="academic-preview-footer">
+
+        <span
+            class="academic-preview-semester"
+            data-preview-semester
+        ></span>
+
+        <span class="academic-preview-action">
+
+            Explore course
+
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+            >
+                <path d="M 6 18 L 18 6" />
+                <path d="M 7 6 H 18 V 17" />
+            </svg>
+
+        </span>
+
+    </div>
+
+</aside>
+
+<script>
+    import { mountAcademicPreview }
+        from "../scripts/academicPreview";
+
+    document.querySelectorAll<HTMLElement>(
+        "[data-academic-camera]"
+    ).forEach(mountAcademicPreview);
+</script>
