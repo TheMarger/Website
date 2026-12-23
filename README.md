@@ -41,3 +41,25 @@ All commands are run from the root of the project, from a terminal:
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+
+
+## Windows Development Notes
+
+On Windows, Smart App Control may prevent the native Astro
+compiler from loading.
+
+If this occurs with Astro compiler-binding version 0.6.0,
+the WebAssembly fallback can be installed temporarily:
+
+```sh
+npm install --no-save --force @astrojs/compiler-binding-wasm32-wasi@0.6.0
+```
+
+Verify the production build:
+
+```sh
+npm run build
+```
+
+This workaround may need to be repeated after a clean
+dependency installation. Keep Windows security enabled.
