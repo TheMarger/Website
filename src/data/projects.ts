@@ -1,3 +1,15 @@
+export const projectCategories = [
+    { id: "embedded", label: "Embedded Systems" },
+    { id: "hardware", label: "Electronics & Hardware" },
+    { id: "robotics", label: "Robotics" },
+    { id: "software", label: "Software" },
+    { id: "research", label: "Research" },
+    { id: "design", label: "Engineering Design" }
+] as const;
+
+export type ProjectCategory =
+    (typeof projectCategories)[number]["id"];
+
 export type PreviewConfig =
     | { type: "website" }
     | { type: "waveform" }
@@ -7,11 +19,14 @@ export type PreviewConfig =
 export interface Project {
     slug: string;
     title: string;
+
     category: string;
+    categories: ProjectCategory[];
+
     summary: string;
+    skills: string[];
 
-    featured: boolean;
-
+    showOnHome: boolean;
     preview: PreviewConfig;
 
     href?: string;
@@ -21,46 +36,52 @@ export const projects: Project[] = [
     {
         slug: "living-portfolio",
         title: "Living Portfolio",
+
         category: "Web Engineering",
+        categories: ["software"],
+
         summary:
             "An interactive engineering portfolio connecting my education, technical projects and personal development.",
 
-        featured: true,
+        skills: ["Astro", "TypeScript", "SVG"],
 
-        preview: {
-            type: "website"
-        }
+        showOnHome: true,
+        preview: { type: "website" }
     },
 
     {
         slug: "teensy-synthesizer",
         title: "Teensy Synthesizer",
+
         category: "Embedded Audio",
+        categories: ["embedded", "hardware"],
+
         summary:
             "Exploring digital sound synthesis through embedded systems and signal processing.",
 
-        featured: true,
+        skills: ["C++", "Teensy", "Audio DSP"],
 
-        preview: {
-            type: "waveform"
-        }
+        showOnHome: true,
+        preview: { type: "waveform" }
     },
 
     {
         slug: "maze-solving-robot",
         title: "Maze-Solving Robot",
+
         category: "Robotics",
+        categories: ["robotics", "embedded"],
+
         summary:
             "Exploring autonomous navigation through sensors, programming and control algorithms.",
 
-        featured: true,
+        skills: ["Arduino", "C++", "Sensors"],
 
-        preview: {
-            type: "maze"
-        }
+        showOnHome: true,
+        preview: { type: "maze" }
     }
 ];
 
-export const featuredProjects = projects
-    .filter(project => project.featured)
+export const currentProjects = projects
+    .filter(project => project.showOnHome)
     .slice(0, 3);

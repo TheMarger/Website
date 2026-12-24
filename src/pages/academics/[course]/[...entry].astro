@@ -1,0 +1,134 @@
+---
+import { getCollection, render } from "astro:content";
+
+import DocumentLayout from "../../../layouts/DocumentLayout.astro";
+import { courses } from "../../../data/courses";
+
+export async function getStaticPaths() {
+
+    const documents = await getCollection("courseDocs");
+
+    return courses.flatMap(course => {
+
+        const code = course.code.toLowerCase();
+
+        const entries = documents
+            .filter(document =>
+                document.data.course.toLowerCase() === code
+            )
+            .sort((a, b) =>
+                a.data.order - b.data.order
+            )
+            .map(document => ({
+                document,
+
+                slug: document.id.startsWith(`${code}/`)
+                    ? document.id.slice(code.length + 1)
+                    : document.id
+            }));
+
+        const overview = entries.find(
+            entry => entry.slug === "overview"
+        )?.document ?? null;
+
+        const topics = entries.filter(
+            entry => entry.slug !== "overview"
+        );
+
+        return [
+            {
+                params: {
+                    course: code,
+                    entry: undefined
+                },
+
+                props: {
+                    course,
+                    topics,
+                    selected: overview,
+                    isOverview: true
+                }
+            },
+
+            ...topics.map(topic => ({
+                params: {
+                    course: code,
+                    entry: topic.slug
+                },
+
+                props: {
+                    course,
+                    topics,
+                    selected: topic.document,
+                    isOverview: false
+                }
+            }))
+        ];
+
+    });
+
+}
+
+const {
+    course,
+    topics,
+    selected,
+    isOverview
+} = Astro.props;
+
+const baseUrl =
+    `/academics/${course.code.toLowerCase()}`;
+
+const sidebar = topics.length > 0
+    ? [
+        {
+            title: "Overview",
+            href: baseUrl,
+            active: isOverview
+        },
+
+        ...topics.map(topic => ({
+            title: topic.document.data.title,
+            href: `${baseUrl}/${topic.slug}`,
+
+            active:
+                !isOverview &&
+                selected?.id === topic.document.id
+        }))
+    ]
+    : [];
+
+const rendered = selected
+    ? await render(selected)
+    : null;
+
+const Content = rendered?.Content;
+
+const title = isOverview
+    ? `${course.code} — ${course.title}`
+    : selected!.data.title;
+
+---
+
+<DocumentLayout
+    title={title}
+    description={course.description}
+    backHref="/academics"
+    backLabel="All academics"
+    sidebarTitle={`${course.code} — ${course.title}`}
+    sidebar={sidebar}
+>
+
+    {Content ? (
+        <Content />
+    ) : (
+        <>
+            <p>{course.description}</p>
+
+            {topics.length === 0 && (
+                <p>Course documentation coming soon.</p>
+            )}
+        </>
+    )}
+
+</DocumentLayout>

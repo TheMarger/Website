@@ -75,6 +75,10 @@ import { currentCourses as courses } from "../data/courses";
 
             <p data-preview-description></p>
 
+            <a class="courses-all-link" data-preview-link>
+                Open course ↗
+            </a>
+
         </dialog>
 
     </div>
@@ -90,31 +94,23 @@ import { currentCourses as courses } from "../data/courses";
 
         if (!dialog) return;
 
-        lab.querySelectorAll<HTMLButtonElement>(
-            "[data-course-preview]"
-        ).forEach(button => {
+        const code = dialog.querySelector("[data-preview-code]");
+        const title = dialog.querySelector("#course-preview-title");
+        const description = dialog.querySelector("[data-preview-description]");
+        const link = dialog.querySelector<HTMLAnchorElement>("[data-preview-link]");
 
-            button.addEventListener("click", () => {
+        if (!code || !title || !description || !link) return;
 
-                const course = JSON.parse(
-                    button.dataset.coursePreview ?? "{}"
-                );
-
-                const code = dialog.querySelector("[data-preview-code]");
-                const title = dialog.querySelector("#course-preview-title");
-                const description = dialog.querySelector(
-                    "[data-preview-description]"
-                );
-
-                if (code) code.textContent = course.code;
-                if (title) title.textContent = course.title;
-                if (description) description.textContent = course.description;
-
-                dialog.showModal();
-
+        lab.querySelectorAll<HTMLButtonElement>("[data-course-preview]")
+            .forEach(button => {
+                button.addEventListener("click", () => {
+                    const course = JSON.parse(button.dataset.coursePreview!);
+                    code.textContent = course.code;
+                    title.textContent = course.title;
+                    description.textContent = course.description;
+                    link.href = `/academics/${course.code.toLowerCase()}`;
+                    dialog.showModal();
+                });
             });
-
-        });
-
     });
 </script>

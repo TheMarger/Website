@@ -1,9 +1,9 @@
 ---
-import { featuredProjects } from "../data/projects";
+import { currentProjects } from "../data/projects";
 import ProjectPreview from "./ProjectPreview.astro";
 ---
 
-{featuredProjects.length > 0 && (
+{currentProjects.length > 0 && (
 
     <section id="projects" class="home-section home-projects">
 
@@ -24,9 +24,9 @@ import ProjectPreview from "./ProjectPreview.astro";
             </div>
 
             <!-- Expandable project selectors -->
-            <div class="project-selectors" role="group" aria-label="Featured projects">
+            <div class="project-selectors" role="group" aria-label="Current projects">
 
-                {featuredProjects.map((project, index) => (
+                {currentProjects.map((project, index) => (
                     <button
                         type="button"
                         class="project-selector"
@@ -51,7 +51,7 @@ import ProjectPreview from "./ProjectPreview.astro";
             <!-- Interactive exhibition area -->
             <div class="project-stage glass-surface">
 
-                {featuredProjects.map((project, index) => (
+                {currentProjects.map((project, index) => (
                     <article
                         id={`exhibit-${project.slug}`}
                         class="project-exhibit"
@@ -79,14 +79,12 @@ import ProjectPreview from "./ProjectPreview.astro";
                                 {project.summary}
                             </p>
 
-                            {project.href && (
-                                <a
-                                    href={project.href}
-                                    class="project-explore"
-                                >
-                                    Explore project ↗
-                                </a>
-                            )}
+                            <a
+                                href={project.href ?? `/projects/${project.slug}`}
+                                class="project-explore"
+                            >
+                                Explore project ↗
+                            </a>
 
                         </div>
 

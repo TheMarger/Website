@@ -1364,9 +1364,14 @@
 
         }
 
+        const motionPreference = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        );
+
         function updateTracker() {
 
-            if (!tracker) return;
+            const activeTracker = tracker;
+            if (!activeTracker) return;
 
             const rect = region.getBoundingClientRect();
 
@@ -1378,7 +1383,7 @@
                 )
             );
 
-            const nextIndex = tracker.stops.findIndex(
+            const nextIndex = activeTracker.stops.findIndex(
                 stop => stop.y >= targetY
             );
 
@@ -1386,12 +1391,12 @@
 
             if (nextIndex === -1) {
 
-                distance = tracker.totalLength;
+                distance = activeTracker.totalLength;
 
             } else if (nextIndex > 0) {
 
-                const previous = tracker.stops[nextIndex - 1];
-                const next = tracker.stops[nextIndex];
+                const previous = activeTracker.stops[nextIndex - 1];
+                const next = activeTracker.stops[nextIndex];
 
                 const progress = next.y === previous.y
                     ? 1
@@ -1408,21 +1413,21 @@
 
             distance = Math.max(
                 0,
-                Math.min(tracker.totalLength, distance)
+                Math.min(activeTracker.totalLength, distance)
             );
             
             if (
-                tracker.previousDistance !== null &&
-                Math.abs(distance - tracker.previousDistance) < 0.05
+                activeTracker.previousDistance !== null &&
+                Math.abs(distance - activeTracker.previousDistance) < 0.05
             ) {
                 return;
             }
 
             /* Position the moving node */
 
-            const point = tracker.path.getPointAtLength(distance);
+            const point = activeTracker.path.getPointAtLength(distance);
 
-            tracker.node.setAttribute(
+            activeTracker.node.setAttribute(
                 "transform",
                 `translate(${point.x}, ${point.y})`
             );
@@ -1430,14 +1435,14 @@
 
             /* Illuminate the entire previously travelled route */
 
-            tracker.trail.setAttribute(
+            activeTracker.trail.setAttribute(
                 "visibility",
                 distance > 0 ? "visible" : "hidden"
             );
 
-            tracker.trail.setAttribute(
+            activeTracker.trail.setAttribute(
                 "stroke-dasharray",
-                `${distance} ${tracker.totalLength + 1}`
+                `${distance} ${activeTracker.totalLength + 1}`
             );
 
 
@@ -1446,17 +1451,17 @@
             const tailLength = Math.min(75, distance);
             const tailStart = Math.max(0, distance - tailLength);
 
-            tracker.tail.setAttribute(
+            activeTracker.tail.setAttribute(
                 "visibility",
                 tailLength > 0 ? "visible" : "hidden"
             );
 
-            tracker.tail.setAttribute(
+            activeTracker.tail.setAttribute(
                 "stroke-dasharray",
-                `${tailLength} ${tracker.totalLength + 1}`
+                `${tailLength} ${activeTracker.totalLength + 1}`
             );
 
-            tracker.tail.setAttribute(
+            activeTracker.tail.setAttribute(
                 "stroke-dashoffset",
                 `${-tailStart}`
             );
@@ -1466,11 +1471,9 @@
 
             let connectedToTerminal = false;
 
-            const reducedMotion = window.matchMedia(
-                "(prefers-reduced-motion: reduce)"
-            ).matches;
+            const reducedMotion = motionPreference.matches;
 
-            tracker.terminals.forEach(terminal => {
+            activeTracker.terminals.forEach(terminal => {
 
                 const terminalDistance = Number(
                     terminal.dataset.distance
@@ -1492,14 +1495,14 @@
                 /* Detect terminals passed between scroll frames */
 
                 const crossed =
-                    tracker.previousDistance !== null &&
+                    activeTracker.previousDistance !== null &&
                     (
                         (
-                            tracker.previousDistance < terminalDistance &&
+                            activeTracker.previousDistance < terminalDistance &&
                             distance >= terminalDistance
                         ) ||
                         (
-                            tracker.previousDistance > terminalDistance &&
+                            activeTracker.previousDistance > terminalDistance &&
                             distance <= terminalDistance
                         )
                     );
@@ -1588,12 +1591,12 @@
 
             /* Change the tracking node's appearance */
 
-            tracker.node.classList.toggle(
+            activeTracker.node.classList.toggle(
                 "is-connected",
                 connectedToTerminal
             );
 
-            tracker.previousDistance = distance;
+            activeTracker.previousDistance = distance;
 
         }
 

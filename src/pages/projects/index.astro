@@ -1,0 +1,228 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProjectPreview from "../../components/ProjectPreview.astro";
+import {
+    projects,
+    projectCategories
+} from "../../data/projects";
+
+const availableCategories = projectCategories.filter(category =>
+    projects.some(project =>
+        project.categories.includes(category.id)
+    )
+);
+
+import "../../styles/projects.css";
+---
+
+<BaseLayout title="Projects | Rafay Salman">
+
+    <div class="projects-page">
+
+        <div class="projects-inner" data-project-explorer>
+
+            <header class="projects-page-heading">
+
+                <div>
+                    <h1>Projects.</h1>
+
+                    <p>
+                        Exploring ideas through engineering,
+                        design and development.
+                    </p>
+                </div>
+
+                <label class="projects-search">
+
+                    <span
+                        class="projects-search-icon"
+                        aria-hidden="true"
+                    ></span>
+
+                    <input
+                        type="search"
+                        placeholder="Search projects or skills"
+                        aria-label="Search projects or skills"
+                        data-project-search-input
+                    />
+
+                </label>
+
+            </header>
+
+            <div
+                class="projects-filterbar"
+                role="group"
+                aria-label="Project categories"
+            >
+
+                <button
+                    type="button"
+                    class="projects-filter"
+                    data-project-filter="all"
+                    aria-pressed="true"
+                >
+                    All projects
+                </button>
+
+                {availableCategories.map(category => (
+                    <button
+                        type="button"
+                        class="projects-filter"
+                        data-project-filter={category.id}
+                        aria-pressed="false"
+                    >
+                        {category.label}
+                    </button>
+                ))}
+
+            </div>
+
+            <p
+                class="projects-result-count"
+                data-project-count
+                aria-live="polite"
+            >
+                {projects.length} projects
+            </p>
+
+            <div class="projects-library" data-project-library>
+
+                <svg
+                    class="projects-circuit"
+                    data-project-circuit
+                    aria-hidden="true"
+                    focusable="false"
+                    preserveAspectRatio="none"
+                >
+
+                    <path
+                        class="projects-circuit-trace"
+                        data-circuit-trace
+                    />
+
+                    <path
+                        class="projects-circuit-highlight"
+                        data-circuit-highlight
+                    />
+
+                    <path
+                        class="projects-circuit-signal"
+                        data-circuit-signal
+                        pathLength="100"
+                    />
+
+                </svg>
+
+                {projects.map(project => (
+                    <div
+                        class="project-module-shell"
+                        data-project-item
+                        data-project-categories={project.categories.join(" ")}
+                        data-project-search={[
+                            project.title,
+                            project.category,
+                            project.summary,
+                            ...project.skills,
+                            ...project.categories.map(id =>
+                                projectCategories.find(category =>
+                                    category.id === id
+                                )?.label ?? id
+                            )
+                        ].join(" ").toLowerCase()}
+                    >
+
+                        <article
+                            class="project-module glass-surface"
+                            data-glass-interactive
+                        >
+
+                        <div
+                            class="project-module-media"
+                            data-preview-type={project.preview.type}
+                        >
+
+                            <ProjectPreview preview={project.preview} />
+
+                        </div>
+
+                        <div class="project-module-content">
+
+                            <p class="project-module-category">
+                                {project.category}
+                            </p>
+
+                            <h2 class="project-module-title">
+                                {project.title}
+                            </h2>
+
+                            <p class="project-module-summary">
+                                {project.summary}
+                            </p>
+
+                            <ul
+                                class="project-module-skills"
+                                aria-label="Skills and technologies"
+                            >
+
+                                {project.skills.map(skill => (
+                                    <li>{skill}</li>
+                                ))}
+
+                            </ul>
+
+                            <div class="project-module-footer">
+
+                                <a
+                                    href={`/projects/${project.slug}`}
+                                    class="project-module-link"
+                                >
+                                    View project
+                                    <span aria-hidden="true"></span>
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                        </article>
+                    </div>
+                ))}
+
+            </div>
+
+            <p
+                class="projects-empty"
+                data-project-empty
+                hidden
+            >
+                No projects match your search.
+            </p>
+
+        </div>
+
+    </div>
+
+</BaseLayout>
+
+<script>
+    import {
+        mountProjectGallery
+    } from "../../scripts/projectGallery";
+
+    import {
+        mountProjectCircuit
+    } from "../../scripts/projectCircuit";
+
+    document
+        .querySelectorAll<HTMLElement>(
+            "[data-project-explorer]"
+        )
+        .forEach(mountProjectGallery);
+
+    document
+        .querySelectorAll<HTMLElement>(
+            "[data-project-library]"
+        )
+        .forEach(mountProjectCircuit);
+</script>

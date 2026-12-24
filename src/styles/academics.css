@@ -1945,5 +1945,11 @@
     .academic-preview[data-visible="true"] {
         transition-delay: 0s;
     }
+    
 
+}
+
+a.instrument {
+    color: inherit;
+    text-decoration: none;
 }

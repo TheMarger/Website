@@ -1,0 +1,59 @@
+---
+import { getCollection, render } from "astro:content";
+import DocumentLayout from "../../layouts/DocumentLayout.astro";
+import { projects } from "../../data/projects";
+
+export async function getStaticPaths() {
+
+    const documents = await getCollection("projectDocs");
+
+    return projects.map(project => ({
+        params: {
+            slug: project.slug
+        },
+
+        props: {
+            project,
+
+            entry: documents.find(
+                document => document.id === project.slug
+            ) ?? null
+        }
+    }));
+
+}
+
+const { project, entry } = Astro.props;
+
+const rendered = entry ? await render(entry) : null;
+
+const Content = rendered?.Content;
+
+const sidebar = entry?.data.showContents
+    ? (rendered?.headings ?? [])
+        .filter(heading => heading.depth === 2)
+        .map(heading => ({
+            title: heading.text,
+            href: `#${heading.slug}`
+        }))
+    : [];
+---
+
+<DocumentLayout
+    title={entry?.data.title ?? project.title}
+    description={project.summary}
+    backHref="/projects"
+    backLabel="All projects"
+    sidebar={sidebar}
+>
+
+    {Content ? (
+        <Content />
+    ) : (
+        <>
+            <p>{project.summary}</p>
+            <p>Project documentation coming soon.</p>
+        </>
+    )}
+
+</DocumentLayout>

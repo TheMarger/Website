@@ -1,0 +1,911 @@
+---
+interface Props {
+    index: number;
+    hasUpper?: boolean;
+    hasLower?: boolean;
+}
+
+const {
+    index,
+    hasUpper = true,
+    hasLower = true
+} = Astro.props;
+
+// ========================================
+// ROUTING CONFIGURATION
+// ========================================
+
+const patterns = [
+    {
+        start: 42,
+        offset: -16,
+        end: 204,
+        upper: 112,
+        lower: 222,
+        secondary: 62
+    },
+    {
+        start: 88,
+        offset: 14,
+        end: 244,
+        upper: 210,
+        lower: 102,
+        secondary: 260
+    },
+    {
+        start: 56,
+        offset: -12,
+        end: 168,
+        upper: 92,
+        lower: 190,
+        secondary: 232
+    },
+    {
+        start: 112,
+        offset: 18,
+        end: 258,
+        upper: 174,
+        lower: 116,
+        secondary: 48
+    },
+    {
+        start: 32,
+        offset: 12,
+        end: 194,
+        upper: 130,
+        lower: 236,
+        secondary: 210
+    },
+    {
+        start: 74,
+        offset: -18,
+        end: 250,
+        upper: 218,
+        lower: 146,
+        secondary: 78
+    }
+];
+
+const pattern = patterns[index % patterns.length]!;
+
+const tracePositions = [79, 85, 91, 97];
+
+const bend = Math.abs(pattern.offset);
+
+// ========================================
+// PRIMARY SIGNAL BUS
+// ========================================
+
+const mainTraces = tracePositions.map((y, i) => {
+
+    const start = pattern.start + i * 2;
+    const end = pattern.end + i * 2;
+
+    const shiftedY = y + pattern.offset;
+
+    return {
+        path: `
+            M 0 ${y}
+            H ${start}
+            L ${start + bend} ${shiftedY}
+            H ${end}
+            L ${end + bend} ${y}
+            H 320
+        `,
+
+        delay: (index * 0.63 + i * 0.85) % 5,
+
+        duration: 5.4 + (i % 3) * 0.8
+    };
+
+});
+
+// Calculate the exact height of a primary trace
+// at any horizontal position.
+
+function traceY(x: number, line: number) {
+
+    const y = tracePositions[line]!;
+
+    const start = pattern.start + line * 2;
+    const end = pattern.end + line * 2;
+
+    const direction = Math.sign(pattern.offset);
+
+    if (x <= start) {
+        return y;
+    }
+
+    if (x < start + bend) {
+        return y + direction * (x - start);
+    }
+
+    if (x <= end) {
+        return y + pattern.offset;
+    }
+
+    if (x < end + bend) {
+        return y + pattern.offset -
+            direction * (x - end);
+    }
+
+    return y;
+
+}
+
+// ========================================
+// COURSE CONNECTIONS
+// ========================================
+
+const upperX = pattern.upper;
+const lowerX = pattern.lower;
+
+const upperDirection = index % 2 === 0 ? 1 : -1;
+const lowerDirection = -upperDirection;
+
+const upperTargetX = upperX + upperDirection * 20;
+const lowerTargetX = lowerX + lowerDirection * 20;
+
+const upperTargetY = traceY(upperTargetX, 0);
+const lowerTargetY = traceY(lowerTargetX, 3);
+
+const upperBranch = `
+    M ${upperX} 0
+    V 22
+    L ${upperTargetX} 42
+    V ${upperTargetY}
+`;
+
+const lowerBranch = `
+    M ${lowerX} 176
+    V 154
+    L ${lowerTargetX} 134
+    V ${lowerTargetY}
+`;
+
+// Parallel supporting connections
+
+const upperParallel = `
+    M ${upperX + 8} 0
+    V 18
+    L ${upperTargetX + 8} 38
+    V 49
+`;
+
+const lowerParallel = `
+    M ${lowerX - 8} 176
+    V 158
+    L ${lowerTargetX - 8} 138
+    V 127
+`;
+
+// ========================================
+// SECONDARY PCB ROUTING
+// ========================================
+
+const secondaryX = pattern.secondary;
+
+const upperSecondary = `
+    M ${secondaryX} 57
+    H ${secondaryX + 18}
+    L ${secondaryX + 31} 44
+    H ${secondaryX + 45}
+`;
+
+const lowerSecondary = `
+    M ${secondaryX + 8} 119
+    H ${secondaryX + 22}
+    L ${secondaryX + 35} 132
+    H ${secondaryX + 48}
+`;
+
+const auxiliaryTraces = [
+
+    {
+        path: upperSecondary,
+        startX: secondaryX,
+        startY: 57,
+        endX: secondaryX + 45,
+        endY: 44
+    },
+
+    {
+        path: lowerSecondary,
+        startX: secondaryX + 8,
+        startY: 119,
+        endX: secondaryX + 48,
+        endY: 132
+    }
+
+];
+
+// Small electronic components
+
+const resistorX = index % 2 === 0 ? 244 : 48;
+const resistorY = index % 3 === 0 ? 29 : 146;
+
+// Additional decorative vias
+
+const vias = [
+    {
+        x: 26 + (index % 3) * 12,
+        y: 35
+    },
+    {
+        x: 35 + (index % 3) * 12,
+        y: 35
+    },
+    {
+        x: 275 - (index % 3) * 10,
+        y: 140
+    },
+    {
+        x: 284 - (index % 3) * 10,
+        y: 140
+    }
+];
+---
+
+<svg
+    class="bus-trace"
+    viewBox="0 0 320 176"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+>
+
+    <!-- =================================
+         PRIMARY PCB TRACES
+         ================================= -->
+
+    <g class="bus-primary">
+
+        {mainTraces.map((trace, i) => (
+
+            <path
+                class="bus-wire"
+                d={trace.path}
+                data-channel={i}
+            />
+
+        ))}
+
+    </g>
+
+    <!-- =================================
+         SECONDARY ROUTING
+         ================================= -->
+
+    <g class="bus-auxiliary">
+
+        {auxiliaryTraces.map(trace => (
+
+            <g>
+
+                <path
+                    class="bus-secondary-wire"
+                    d={trace.path}
+                />
+
+                <circle
+                    class="bus-via"
+                    cx={trace.startX}
+                    cy={trace.startY}
+                    r="2.7"
+                />
+
+                <circle
+                    class="bus-via-core"
+                    cx={trace.startX}
+                    cy={trace.startY}
+                    r="1"
+                />
+
+                <circle
+                    class="bus-via"
+                    cx={trace.endX}
+                    cy={trace.endY}
+                    r="2.7"
+                />
+
+                <circle
+                    class="bus-via-core"
+                    cx={trace.endX}
+                    cy={trace.endY}
+                    r="1"
+                />
+
+            </g>
+
+        ))}
+
+    </g>
+
+    <!-- =================================
+         UPPER COURSE CONNECTION
+         ================================= -->
+
+    {hasUpper && (
+
+        <g
+            class="bus-course-branch"
+            data-branch="upper"
+        >
+
+            <path
+                class="bus-branch-wire"
+                d={upperBranch}
+            />
+
+            <path
+                class="bus-branch-signal"
+                d={upperBranch}
+                pathLength="100"
+            />
+
+            <path
+                class="bus-secondary-wire"
+                d={upperParallel}
+            />
+
+            <!-- Course connection pad -->
+
+            <circle
+                class="bus-terminal"
+                cx={upperX}
+                cy="3"
+                r="3"
+            />
+
+            <circle
+                class="bus-terminal-core"
+                cx={upperX}
+                cy="3"
+                r="1.4"
+            />
+
+            <!-- Main junction -->
+
+            <circle
+                class="bus-junction"
+                cx={upperTargetX}
+                cy={upperTargetY}
+                r="3.5"
+            />
+
+            <circle
+                class="bus-junction-core"
+                cx={upperTargetX}
+                cy={upperTargetY}
+                r="1.5"
+            />
+
+            <!-- Auxiliary terminal -->
+
+            <circle
+                class="bus-via"
+                cx={upperTargetX + 8}
+                cy="49"
+                r="2.6"
+            />
+
+            <circle
+                class="bus-via-core"
+                cx={upperTargetX + 8}
+                cy="49"
+                r="1"
+            />
+
+        </g>
+
+    )}
+
+    <!-- =================================
+         LOWER COURSE CONNECTION
+         ================================= -->
+
+    {hasLower && (
+
+        <g
+            class="bus-course-branch"
+            data-branch="lower"
+        >
+
+            <path
+                class="bus-branch-wire"
+                d={lowerBranch}
+            />
+
+            <path
+                class="bus-branch-signal"
+                d={lowerBranch}
+                pathLength="100"
+            />
+
+            <path
+                class="bus-secondary-wire"
+                d={lowerParallel}
+            />
+
+            <!-- Course connection pad -->
+
+            <circle
+                class="bus-terminal"
+                cx={lowerX}
+                cy="173"
+                r="3"
+            />
+
+            <circle
+                class="bus-terminal-core"
+                cx={lowerX}
+                cy="173"
+                r="1.4"
+            />
+
+            <!-- Main junction -->
+
+            <circle
+                class="bus-junction"
+                cx={lowerTargetX}
+                cy={lowerTargetY}
+                r="3.5"
+            />
+
+            <circle
+                class="bus-junction-core"
+                cx={lowerTargetX}
+                cy={lowerTargetY}
+                r="1.5"
+            />
+
+            <!-- Auxiliary terminal -->
+
+            <circle
+                class="bus-via"
+                cx={lowerTargetX - 8}
+                cy="127"
+                r="2.6"
+            />
+
+            <circle
+                class="bus-via-core"
+                cx={lowerTargetX - 8}
+                cy="127"
+                r="1"
+            />
+
+        </g>
+
+    )}
+
+    <!-- =================================
+         DECORATIVE VIAS
+         ================================= -->
+
+    <g class="bus-via-array">
+
+        {vias.map(via => (
+
+            <g>
+
+                <circle
+                    class="bus-via"
+                    cx={via.x}
+                    cy={via.y}
+                    r="2.8"
+                />
+
+                <circle
+                    class="bus-via-core"
+                    cx={via.x}
+                    cy={via.y}
+                    r="1.1"
+                />
+
+            </g>
+
+        ))}
+
+    </g>
+
+    <!-- =================================
+         SURFACE MOUNT COMPONENT
+         ================================= -->
+
+    <g
+        class="bus-resistor"
+        transform={`translate(${resistorX} ${resistorY})`}
+    >
+
+        <!-- Connecting tracks -->
+
+        <path
+            class="bus-secondary-wire"
+            d="M -24 0 H -9 M 9 0 H 24"
+        />
+
+        <!-- Metal terminals -->
+
+        <rect
+            x="-11"
+            y="-4"
+            width="22"
+            height="8"
+            rx="1.5"
+            fill="#B5C4D1"
+        />
+
+        <!-- Resistor body -->
+
+        <rect
+            x="-6"
+            y="-4"
+            width="12"
+            height="8"
+            rx="1"
+            fill="#738AA1"
+        />
+
+        <!-- Surface reflection -->
+
+        <path
+            d="M -5 -2.5 H 5"
+            stroke="#D8E3EB"
+            stroke-width="0.7"
+        />
+
+        <circle
+            class="bus-via"
+            cx="-24"
+            cy="0"
+            r="2"
+        />
+
+        <circle
+            class="bus-via"
+            cx="24"
+            cy="0"
+            r="2"
+        />
+
+    </g>
+
+    <!-- =================================
+         AMBIENT ELECTRICAL SIGNALS
+         ================================= -->
+
+    <g class="bus-signals">
+
+        {mainTraces.map((trace, i) => (
+
+            i % 2 === index % 2 && (
+
+                <path
+                    class="bus-signal"
+                    d={trace.path}
+                    pathLength="100"
+                    style={`
+                        --signal-delay: -${trace.delay}s;
+                        --signal-duration: ${trace.duration}s;
+                    `}
+                />
+
+            )
+
+        ))}
+
+    </g>
+
+</svg>
+
+<style>
+
+    /* ====================================
+       PCB SURFACE
+       ==================================== */
+
+    .bus-trace {
+        display: block;
+
+        width: 100%;
+        height: 100%;
+
+        overflow: visible;
+
+        pointer-events: none;
+    }
+
+    .bus-trace path {
+        vector-effect: non-scaling-stroke;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    /* Primary transmission lines */
+
+    .bus-wire {
+        fill: none;
+
+        stroke: #8BA5BE;
+        stroke-width: 1.2;
+
+        opacity: 0.85;
+    }
+
+    .bus-wire[data-channel="1"] {
+        stroke: #7197B8;
+        stroke-width: 1.45;
+    }
+
+    .bus-wire[data-channel="3"] {
+        stroke: #A2B5C8;
+    }
+
+    /* Supporting PCB traces */
+
+    .bus-secondary-wire {
+        fill: none;
+
+        stroke: #9FB4C7;
+        stroke-width: 1;
+
+        opacity: 0.8;
+    }
+
+    .bus-branch-wire {
+        fill: none;
+
+        stroke: #779BB9;
+        stroke-width: 1.5;
+
+        transition:
+            stroke 0.3s ease,
+            filter 0.3s ease;
+    }
+
+    /* ====================================
+       ELECTRICAL TERMINALS
+       ==================================== */
+
+    .bus-via {
+        fill: #E8F0F6;
+
+        stroke: #87A3BB;
+        stroke-width: 1;
+    }
+
+    .bus-via-core {
+        fill: #8CA8C0;
+    }
+
+    .bus-terminal {
+        fill: #EDF5FA;
+
+        stroke: #7296B5;
+        stroke-width: 1.2;
+    }
+
+    .bus-terminal-core {
+        fill: #6293BB;
+    }
+
+    .bus-junction {
+        fill: #EAF3FA;
+
+        stroke: #6B96B9;
+        stroke-width: 1.3;
+
+        transition:
+            fill 0.3s ease,
+            stroke 0.3s ease,
+            filter 0.3s ease;
+    }
+
+    .bus-junction-core {
+        fill: #598CB6;
+    }
+
+    /* ====================================
+       COMPONENT DETAILS
+       ==================================== */
+
+    .bus-resistor {
+        opacity: 0.75;
+    }
+
+    .bus-via-array {
+        opacity: 0.78;
+    }
+
+    /* ====================================
+       AMBIENT SIGNAL ANIMATION
+       ==================================== */
+
+    .bus-signal {
+        fill: none;
+
+        stroke: #498ECD;
+        stroke-width: 2;
+
+        stroke-dasharray: 9 91;
+        stroke-dashoffset: 100;
+
+        opacity: 0;
+
+        filter: drop-shadow(
+            0 0 3px rgba(76, 150, 215, 0.5)
+        );
+
+        animation:
+            bus-electric-flow
+            var(--signal-duration)
+            linear
+            infinite;
+
+        animation-delay: var(--signal-delay);
+    }
+
+    @keyframes bus-electric-flow {
+
+        0% {
+            stroke-dashoffset: 100;
+            opacity: 0;
+        }
+
+        12% {
+            opacity: 0.8;
+        }
+
+        85% {
+            opacity: 0.8;
+        }
+
+        100% {
+            stroke-dashoffset: 0;
+            opacity: 0;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .bus-signal {
+            animation: none;
+        }
+
+    }
+
+    /* ====================================
+    COURSE ELECTRICAL ACTIVATION
+    ==================================== */
+
+    .bus-course-branch {
+        --branch-accent: #438FD0;
+    }
+
+    /* Travelling electrical packet */
+
+    .bus-branch-signal {
+        fill: none;
+
+        stroke: var(--branch-accent);
+        stroke-width: 2.8;
+
+        stroke-dasharray: 12 100;
+        stroke-dashoffset: -100;
+
+        opacity: 0;
+
+        filter: drop-shadow(
+            0 0 4px var(--branch-accent)
+        );
+    }
+
+    /* Activate the transmission route */
+
+    .bus-course-branch[data-energized="true"]
+    .bus-branch-wire {
+        stroke: var(--branch-accent);
+    }
+
+    /* Illuminate the source junction */
+
+    .bus-course-branch[data-energized="true"]
+    .bus-junction {
+        stroke: var(--branch-accent);
+
+        filter: drop-shadow(
+            0 0 4px var(--branch-accent)
+        );
+    }
+
+    .bus-course-branch[data-energized="true"]
+    .bus-junction-core {
+        fill: var(--branch-accent);
+    }
+
+    .bus-course-branch[data-energized="true"]
+    .bus-branch-signal {
+        animation: branch-transmission
+            2s linear infinite;
+    }
+
+    /* Pulse travels from the bus towards the card */
+
+    @keyframes branch-transmission {
+
+        0% {
+            stroke-dashoffset: -100;
+            opacity: 1;
+        }
+
+        20% {
+            stroke-dashoffset: 0;
+            opacity: 1;
+        }
+
+        23% {
+            stroke-dashoffset: 12;
+            opacity: 0;
+        }
+
+        100% {
+            stroke-dashoffset: 12;
+            opacity: 0;
+        }
+
+    }
+
+    /* Course terminal lights up after arrival */
+
+    .bus-course-branch[data-powered="true"]
+    .bus-terminal {
+        stroke: var(--branch-accent);
+
+        fill: white;
+
+        filter: drop-shadow(
+            0 0 5px var(--branch-accent)
+        );
+    }
+
+    .bus-course-branch[data-powered="true"]
+    .bus-terminal-core {
+        fill: var(--branch-accent);
+    }
+
+    .bus-course-branch[data-powered="true"]
+    .bus-branch-wire {
+        filter: drop-shadow(
+            0 0 3px var(--branch-accent)
+        );
+    }
+
+    /* Highlight the supplying bus channel */
+
+    .bus-trace:has(
+        [data-branch="upper"][data-energized="true"]
+    )
+    .bus-wire[data-channel="0"],
+
+    .bus-trace:has(
+        [data-branch="lower"][data-energized="true"]
+    )
+    .bus-wire[data-channel="3"] {
+        stroke: #438FD0;
+        stroke-width: 1.8;
+    }
+
+    /* Accessibility */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .bus-course-branch[data-energized="true"]
+        .bus-branch-signal {
+            animation: none;
+            opacity: 0;
+        }
+
+    }
+
+</style>

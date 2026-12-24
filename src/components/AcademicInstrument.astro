@@ -1,0 +1,769 @@
+---
+import CourseExperiment from "./CourseExperiment.astro";
+
+import {
+    getCourseStatus,
+    type Course
+} from "../data/courses";
+
+interface Props {
+    course: Course;
+}
+
+const { course } = Astro.props;
+
+const status = getCourseStatus(course);
+
+const courseColours: Record<string, string> = {
+
+    APS100: "#708DA7",
+    APS110: "#8982BC",
+    APS111: "#9785BA",
+    CIV100: "#5699AC",
+    MAT186: "#6487C6",
+    MAT188: "#528DBF",
+
+    APS105: "#697DB7",
+    APS112: "#8879AC",
+    ECE191: "#7296B4",
+    ECE110: "#418FBE",
+    MAT187: "#7889CB",
+    MIE100: "#668FA9",
+
+    ECE201: "#758EA8",
+    ECE231: "#4E91C7",
+    ECE241: "#777FC1",
+    ECE244: "#6579B2",
+    MAT290: "#6D95C8",
+    MAT291: "#6487AC",
+
+    ECE212: "#438DB9",
+    ECE216: "#8186C1",
+    ECE221: "#559BAC",
+    ECE243: "#617EAC",
+    ECE295: "#917EB3"
+
+};
+
+const accent =
+    courseColours[course.code] ?? "#719CB8";
+
+const statusLabels = {
+    current: "Current",
+    previous: "Previous",
+    planned: "Planned"
+};
+---
+
+<a
+    href={`/academics/${course.code.toLowerCase()}`}
+    class="instrument"
+    data-instrument
+    data-course={course.code}
+    data-status={status}
+    style={`--instrument-accent: ${accent}`}
+    aria-label={`${course.code} — ${course.title}`}
+>
+
+    <div
+        class="instrument-light"
+        aria-hidden="true"
+    ></div>
+
+    <div
+        class="instrument-reflection"
+        aria-hidden="true"
+    ></div>
+
+    <div
+        class="instrument-grid"
+        aria-hidden="true"
+    ></div>
+
+    <!-- Course identification -->
+
+    <div class="instrument-header">
+
+        <span class="instrument-code">
+            {course.code}
+        </span>
+
+        <span class="instrument-status">
+
+            <span
+                class="instrument-led"
+                aria-hidden="true"
+            ></span>
+
+            {statusLabels[status]}
+
+        </span>
+
+    </div>
+
+    <!-- Individual course experiment -->
+
+    <div class="instrument-visual">
+
+        <div
+            class="instrument-glow"
+            aria-hidden="true"
+        ></div>
+
+        <CourseExperiment code={course.code} />
+
+    </div>
+
+    <!-- Course information -->
+
+    <div class="instrument-information">
+
+        <h3 class="instrument-title">
+            {course.title}
+        </h3>
+
+        <div class="instrument-reveal">
+
+            <div class="instrument-reveal-inner">
+
+                <p class="instrument-description">
+                    {course.description}
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div
+        class="instrument-accent"
+        aria-hidden="true"
+    ></div>
+
+</a>
+
+<script>
+
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    );
+
+    document.querySelectorAll<HTMLElement>(
+        "[data-instrument]"
+    ).forEach(card => {
+
+        let frameId = 0;
+
+        let pointerX = 0;
+        let pointerY = 0;
+
+        function updateReflection() {
+
+            frameId = 0;
+
+            const rect = card.getBoundingClientRect();
+
+            if (!rect.width || !rect.height) return;
+
+            const x =
+                (pointerX - rect.left) / rect.width;
+
+            const y =
+                (pointerY - rect.top) / rect.height;
+
+            card.style.setProperty(
+                "--light-x",
+                `${x * 100}%`
+            );
+
+            card.style.setProperty(
+                "--light-y",
+                `${y * 100}%`
+            );
+
+            card.style.setProperty(
+                "--rotate-x",
+                `${(0.5 - y) * 3}deg`
+            );
+
+            card.style.setProperty(
+                "--rotate-y",
+                `${(x - 0.5) * 3}deg`
+            );
+
+        }
+
+        card.addEventListener("pointermove", event => {
+
+            if (
+                reducedMotion.matches ||
+                event.pointerType === "touch"
+            ) return;
+
+            pointerX = event.clientX;
+            pointerY = event.clientY;
+
+            if (!frameId) {
+
+                frameId = requestAnimationFrame(
+                    updateReflection
+                );
+
+            }
+
+        });
+
+        card.addEventListener("pointerleave", () => {
+
+            cancelAnimationFrame(frameId);
+
+            frameId = 0;
+
+            card.style.setProperty("--rotate-x", "0deg");
+            card.style.setProperty("--rotate-y", "0deg");
+
+        });
+
+    });
+
+</script>
+
+<style>
+
+    /* ====================================
+       GLASS INSTRUMENT
+       ==================================== */
+
+    .instrument {
+        --light-x: 50%;
+        --light-y: 20%;
+
+        --rotate-x: 0deg;
+        --rotate-y: 0deg;
+
+        --instrument-ink: color-mix(
+            in srgb,
+            var(--instrument-accent) 60%,
+            #17283D
+        );
+
+        --instrument-tint: color-mix(
+            in srgb,
+            var(--instrument-accent) 17%,
+            transparent
+        );
+
+        --instrument-glow: color-mix(
+            in srgb,
+            var(--instrument-accent) 30%,
+            transparent
+        );
+
+        position: relative;
+
+        display: flex;
+        flex-direction: column;
+
+        isolation: isolate;
+
+        width: 100%;
+        height: 100%;
+
+        min-width: 0;
+        min-height: 0;
+
+        padding: 18px 21px;
+
+        overflow: hidden;
+
+        box-sizing: border-box;
+
+        border-radius: 19px;
+
+        border: 1px solid rgba(255, 255, 255, 0.96);
+
+        background:
+            linear-gradient(
+                145deg,
+                rgba(255, 255, 255, 0.84),
+                rgba(234, 243, 250, 0.62)
+            );
+
+        backdrop-filter: blur(18px) saturate(130%);
+        -webkit-backdrop-filter: blur(18px) saturate(130%);
+
+        box-shadow:
+            0 2px 4px rgba(35, 54, 77, 0.04),
+            0 12px 28px rgba(35, 54, 77, 0.075),
+            0 24px 46px rgba(35, 54, 77, 0.025),
+            inset 0 1px 2px white;
+
+        transition:
+            transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 0.35s ease,
+            box-shadow 0.4s ease;
+    }
+
+    /* Ambient surface layers */
+
+    .instrument-light,
+    .instrument-reflection,
+    .instrument-grid {
+        position: absolute;
+
+        inset: 0;
+
+        pointer-events: none;
+
+        z-index: -1;
+    }
+
+    .instrument-light {
+        background:
+            radial-gradient(
+                ellipse at 90% 5%,
+                var(--instrument-tint),
+                transparent 65%
+            ),
+
+            radial-gradient(
+                ellipse at 5% 100%,
+                rgba(255, 255, 255, 0.6),
+                transparent 60%
+            );
+    }
+
+    .instrument-reflection {
+        background:
+            radial-gradient(
+                circle at var(--light-x) var(--light-y),
+                rgba(255, 255, 255, 0.85),
+                transparent 52%
+            );
+
+        opacity: 0;
+
+        transition: opacity 0.35s ease;
+    }
+
+    .instrument-grid {
+        background-image:
+            linear-gradient(
+                rgba(100, 134, 166, 0.085) 1px,
+                transparent 1px
+            ),
+
+            linear-gradient(
+                90deg,
+                rgba(100, 134, 166, 0.085) 1px,
+                transparent 1px
+            );
+
+        background-size: 14px 14px;
+
+        mask-image: radial-gradient(
+            ellipse at center,
+            black,
+            transparent 75%
+        );
+
+        opacity: 0.75;
+
+        transition: opacity 0.35s ease;
+    }
+
+    /* ====================================
+       IDENTIFICATION
+       ==================================== */
+
+    .instrument-header {
+        display: flex;
+
+        align-items: center;
+        justify-content: space-between;
+
+        flex-shrink: 0;
+
+        gap: 10px;
+    }
+
+    .instrument-code {
+        font-family: ui-monospace, Consolas, monospace;
+
+        font-size: 12px;
+        font-weight: 600;
+
+        letter-spacing: 0.075em;
+
+        color: var(--instrument-ink);
+    }
+
+    .instrument-status {
+        display: inline-flex;
+        align-items: center;
+
+        gap: 7px;
+
+        color: #596D82;
+
+        font-size: 11px;
+    }
+
+    .instrument-led {
+        width: 6px;
+        height: 6px;
+
+        border-radius: 50%;
+
+        background: var(--instrument-accent);
+
+        box-shadow:
+            0 0 8px var(--instrument-glow);
+    }
+
+    .instrument[data-status="planned"]
+    .instrument-led {
+
+        background: transparent;
+
+        border: 1px solid var(--instrument-accent);
+
+        box-shadow: none;
+    }
+
+    .instrument[data-status="previous"]
+    .instrument-led {
+
+        background: #8FA4B8;
+
+        box-shadow: none;
+    }
+
+    .instrument[data-status="current"]
+    .instrument-led {
+
+        animation:
+            instrument-pulse
+            3s
+            ease-in-out
+            infinite;
+    }
+
+    @keyframes instrument-pulse {
+
+        0%,
+        100% {
+            opacity: 0.7;
+        }
+
+        50% {
+            opacity: 1;
+
+            box-shadow:
+                0 0 7px var(--instrument-accent),
+                0 0 14px var(--instrument-glow);
+        }
+
+    }
+
+    /* ====================================
+       EXPERIMENT DISPLAY
+       ==================================== */
+
+    .instrument-visual {
+        position: relative;
+
+        display: flex;
+
+        justify-content: center;
+        align-items: center;
+
+        flex: 1;
+
+        min-height: 0;
+
+        margin-block: 6px;
+    }
+
+    .instrument-glow {
+        position: absolute;
+
+        inset: 0;
+
+        background:
+            radial-gradient(
+                ellipse at center,
+                var(--instrument-tint),
+                transparent 68%
+            );
+
+        pointer-events: none;
+
+        opacity: 0.65;
+
+        transition:
+            opacity 0.4s ease,
+            transform 0.4s ease;
+    }
+
+    .instrument-visual :global(course-experiment) {
+        position: relative;
+
+        z-index: 1;
+    }
+
+    /* ====================================
+       INFORMATION
+       ==================================== */
+
+    .instrument-information {
+        flex-shrink: 0;
+        min-width: 0;
+    }
+
+    .instrument-title {
+        margin: 0;
+
+        font-size: clamp(17px, 1.35vw, 21px);
+
+        font-weight: 600;
+        line-height: 1.2;
+
+        letter-spacing: -0.035em;
+
+        color: #20344C;
+
+        text-wrap: balance;
+    }
+
+    .instrument-reveal {
+        display: grid;
+
+        grid-template-rows: 0fr;
+
+        opacity: 0;
+
+        transform: translateY(5px);
+
+        transition:
+            grid-template-rows 0.4s
+                cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.3s ease,
+            transform 0.35s ease;
+    }
+
+    .instrument-reveal-inner {
+        min-height: 0;
+
+        overflow: hidden;
+    }
+
+    .instrument-description {
+        margin: 7px 0 0;
+
+        font-size: 12.5px;
+        line-height: 1.45;
+
+        color: #53677C;
+
+        text-wrap: pretty;
+    }
+
+    .instrument-accent {
+        position: absolute;
+
+        bottom: 0;
+        left: 50%;
+
+        width: 30%;
+        height: 2px;
+
+        transform: translateX(-50%);
+
+        background: linear-gradient(
+            90deg,
+            transparent,
+            var(--instrument-accent),
+            transparent
+        );
+
+        opacity: 0.45;
+
+        transition:
+            width 0.45s ease,
+            opacity 0.35s ease;
+    }
+
+    /* ====================================
+       INTERACTIONS
+       ==================================== */
+
+    .instrument:is(:hover, :focus-visible) {
+
+        border-color: color-mix(
+            in srgb,
+            var(--instrument-accent) 65%,
+            white
+        );
+
+        box-shadow:
+            0 4px 8px rgba(35, 54, 77, 0.04),
+            0 16px 36px rgba(35, 54, 77, 0.12),
+            0 0 35px var(--instrument-tint),
+            inset 0 1px 2px white;
+
+        transform:
+            perspective(900px)
+            rotateX(var(--rotate-x))
+            rotateY(var(--rotate-y))
+            translateY(-4px);
+    }
+
+    .instrument:focus-visible {
+        outline: 2px solid var(--instrument-accent);
+        outline-offset: 4px;
+    }
+
+    .instrument:is(:hover, :focus-visible)
+    .instrument-reflection {
+
+        opacity: 0.85;
+    }
+
+    .instrument:is(:hover, :focus-visible)
+    .instrument-grid {
+
+        opacity: 1;
+    }
+
+    .instrument[data-powered="true"]
+    .instrument-glow {
+        opacity: 1;
+
+        transform: scale(1.15);
+    }
+
+    .instrument:is(:hover, :focus-visible)
+    .instrument-reveal {
+
+        grid-template-rows: 1fr;
+
+        opacity: 1;
+
+        transform: translateY(0);
+    }
+
+    .instrument:is(:hover, :focus-visible)
+    .instrument-accent {
+
+        width: 90%;
+
+        opacity: 1;
+    }
+
+    /* ====================================
+       RESPONSIVE INSTRUMENTS
+       ==================================== */
+
+    @media (max-height: 780px) {
+
+        .instrument {
+            padding: 13px 17px;
+        }
+
+        .instrument-title {
+            font-size: 16px;
+        }
+
+        .instrument-description {
+            font-size: 11.5px;
+        }
+
+        .instrument-visual {
+            margin-block: 3px;
+        }
+
+    }
+
+    @media (max-width: 800px) {
+
+        .instrument {
+            padding: 15px 17px;
+
+            border-radius: 16px;
+        }
+
+        .instrument-title {
+            font-size: 16px;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .instrument,
+        .instrument * {
+
+            animation: none !important;
+
+            transition: none !important;
+        }
+
+        .instrument:is(:hover, :focus-visible) {
+            transform: none;
+        }
+
+    }
+    /* ====================================
+    INSTRUMENT IGNITION
+    ==================================== */
+
+    .instrument[data-powered="true"]
+    .instrument-visual :global(course-experiment) {
+
+        animation: instrument-ignite
+            0.45s ease-out both;
+    }
+
+    .instrument[data-powered="true"]
+    .instrument-accent {
+        opacity: 1;
+
+        box-shadow:
+            0 0 9px var(--instrument-accent);
+    }
+
+    @keyframes instrument-ignite {
+
+        0% {
+            filter: brightness(1);
+        }
+
+        35% {
+            filter:
+                brightness(1.25)
+                drop-shadow(
+                    0 0 7px var(--instrument-accent)
+                );
+        }
+
+        100% {
+            filter:
+                brightness(1)
+                drop-shadow(
+                    0 0 2px var(--instrument-glow)
+                );
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .instrument[data-powered="true"]
+        .instrument-visual :global(course-experiment) {
+            animation: none;
+        }
+
+    }
+</style>

@@ -1,13 +1,12 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import AcademicCoursePreview from "../../components/AcademicCoursePreview.astro";
 import {
     academicYears,
     getCoursesByYear,
     featuredTerm
 } from "../../data/courses";
 
-import AcademicCircuit from "../../components/AcademicCircuit.astro";
+import AcademicSignalBus from "../../components/AcademicSignalBus.astro";
 import AcademicCourseCard from "../../components/AcademicCourseCard.astro";
 import "../../styles/academics.css";
 ---
@@ -147,76 +146,11 @@ import "../../styles/academics.css";
             id="academic-circuit"
             class="academic-archive academic-circuit"
             data-academic-panel="circuit"
-            data-academic-camera
             data-lenis-prevent
             aria-label="Academic circuit"
         >
 
-            <AcademicCircuit />
-
-            <!-- Floating course preview -->
-            <AcademicCoursePreview />
-
-            <!-- Camera controls -->
-            <div
-                class="academic-camera-controls"
-                role="group"
-                aria-label="Camera controls"
-            >
-
-                <button
-                    type="button"
-                    data-camera-action="in"
-                    aria-label="Zoom in"
-                    title="Zoom in"
-                >
-                    +
-                </button>
-
-                <button
-                    type="button"
-                    data-camera-action="out"
-                    aria-label="Zoom out"
-                    title="Zoom out"
-                >
-                    −
-                </button>
-
-                <button
-                    type="button"
-                    data-camera-action="fit"
-                    aria-label="Fit entire circuit"
-                    title="Fit entire circuit"
-                >
-                    <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        aria-hidden="true"
-                    >
-                        <path d="
-                            M 9 3 H 3 V 9
-                            M 15 3 H 21 V 9
-                            M 21 15 V 21 H 15
-                            M 9 21 H 3 V 15
-                        " />
-                    </svg>
-                </button>
-
-                <span
-                    class="academic-camera-scale"
-                    data-camera-scale
-                    aria-hidden="true"
-                >
-                    100%
-                </span>
-
-            </div>
-
-            <p class="academic-camera-hint">
-                Drag to explore · Scroll or pinch to zoom
-            </p>
+            <AcademicSignalBus />
 
         </section>
 
@@ -268,8 +202,6 @@ import "../../styles/academics.css";
 </BaseLayout>
 
 <script>
-    import { mountAcademicCamera } from "../../scripts/academicCamera";
-
     document.querySelectorAll<HTMLElement>(
         "[data-academic-explorer]"
     ).forEach(explorer => {
@@ -292,15 +224,8 @@ import "../../styles/academics.css";
         resizeWorkspace();
         window.addEventListener("resize", resizeWorkspace);
 
-        // Camera initialization
-
-        const viewport = explorer.querySelector<HTMLElement>(
-            "[data-academic-camera]"
-        );
-
-        const camera = viewport
-            ? mountAcademicCamera(viewport)
-            : undefined;
+        const bus = explorer.querySelector<HTMLElement>("[data-bus]");
+        const banks = explorer.querySelectorAll<HTMLElement>("[data-bus-year]");
 
         // Interface elements
 
@@ -374,11 +299,7 @@ import "../../styles/academics.css";
 
         // Academic year filtering
 
-        function setYear(
-            year: string,
-            immediate = false
-        ) {
-
+        function setYear(year: string) {
             explorer.dataset.activeYear = year;
 
             updatePressedState(
@@ -395,12 +316,10 @@ import "../../styles/academics.css";
 
             });
 
-            camera?.focusYear(
-                year,
-                immediate ||
-                explorer.dataset.activeView === "atlas"
-            );
-
+            banks.forEach(bank => {
+                bank.hidden = year !== "all" && bank.dataset.busYear !== year;
+            });
+            bus?.scrollTo({ left: 0, top: 0, behavior: "instant" });
         }
 
         yearButtons.forEach(button => {
@@ -415,10 +334,22 @@ import "../../styles/academics.css";
 
         // Focus the featured academic year on initialization
 
-        setYear(
-            explorer.dataset.activeYear ?? "all",
-            true
-        );
-
+        setYear(explorer.dataset.activeYear ?? "all");
     });
 </script>
+<style>
+    .academics-page[data-active-view="circuit"] {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        min-height: 480px;
+    }
+    [data-active-view="circuit"] .academic-toolbar {
+        position: relative;
+        inset: auto;
+        margin: 18px 4vw 12px;
+    }
+    .academic-circuit:not([hidden]) {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto;
+    }
+</style>

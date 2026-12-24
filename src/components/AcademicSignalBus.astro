@@ -1,0 +1,947 @@
+---
+import {
+    academicYears,
+    getCoursesByYear
+} from "../data/courses";
+
+import AcademicInstrument from "./AcademicInstrument.astro";
+import AcademicBusTrace from "./AcademicBusTrace.astro";
+
+// ========================================
+// GENERATE ACADEMIC MODULE PAIRS
+// ========================================
+
+const boards = academicYears.map(year => {
+
+    const courses = getCoursesByYear(year.year);
+
+    const columns = Array.from(
+        {
+            length: Math.ceil(courses.length / 2)
+        },
+        (_, index) => ({
+
+            index,
+
+            upper: courses[index * 2],
+
+            lower: courses[index * 2 + 1]
+
+        })
+    );
+
+    return {
+        ...year,
+        columns
+    };
+
+});
+---
+
+<!-- =====================================
+     ACADEMIC SIGNAL BUS
+     ===================================== -->
+
+<div
+    class="bus"
+    data-bus
+    data-lenis-prevent
+    tabindex="0"
+    role="region"
+    aria-label="Academic circuit. Scroll or drag horizontally to explore courses."
+>
+
+    {boards.map(board => (
+
+        <section
+            class="bus-bank"
+            data-bus-year={board.year}
+            aria-label={board.label}
+        >
+
+            <h2 class="sr-only">
+                {board.label}
+            </h2>
+
+            {board.columns.length > 0 ? (
+
+                <div class="bus-modules">
+
+                    {board.columns.map(column => (
+
+                        <div
+                            class="bus-column"
+                            data-bus-column
+                            data-pattern={column.index % 6}
+                        >
+
+                            <!-- Upper course instrument -->
+
+                            <div
+                                class="bus-module bus-module-upper"
+                                data-bus-module="upper"
+                            >
+
+                                {column.upper && (
+
+                                    <AcademicInstrument
+                                        course={column.upper}
+                                    />
+
+                                )}
+
+                            </div>
+
+                            <!-- Electrical circuitry -->
+
+                            <div class="bus-routing">
+
+                                <AcademicBusTrace
+                                    index={
+                                        column.index +
+                                        (board.year - 1) * 2
+                                    }
+                                    hasUpper={Boolean(column.upper)}
+                                    hasLower={Boolean(column.lower)}
+                                />
+
+                            </div>
+
+                            <!-- Lower course instrument -->
+
+                            <div
+                                class="bus-module bus-module-lower"
+                                data-bus-module="lower"
+                            >
+
+                                {column.lower && (
+
+                                    <AcademicInstrument
+                                        course={column.lower}
+                                    />
+
+                                )}
+
+                            </div>
+
+                        </div>
+
+                    ))}
+
+                </div>
+
+            ) : (
+
+                <div class="bus-empty">
+
+                    <span class="bus-empty-year">
+                        {board.label}
+                    </span>
+
+                    <p>Future coursework</p>
+
+                </div>
+
+            )}
+
+        </section>
+
+    ))}
+
+</div>
+
+<!-- =====================================
+     NAVIGATION CONTROLS
+     ===================================== -->
+
+<div class="bus-controls">
+
+    <button
+        type="button"
+        data-step="-1"
+        aria-label="Previous courses"
+    >
+
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+        >
+            <path d="M 20 12 H 4 M 11 5 L 4 12 L 11 19" />
+        </svg>
+
+    </button>
+
+    <div
+        class="bus-progress"
+        aria-hidden="true"
+    >
+        <div
+            class="bus-progress-thumb"
+            data-bus-progress
+        ></div>
+    </div>
+
+    <button
+        type="button"
+        data-step="1"
+        aria-label="Next courses"
+    >
+
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+        >
+            <path d="M 4 12 H 20 M 13 5 L 20 12 L 13 19" />
+        </svg>
+
+    </button>
+
+</div>
+
+<script>
+
+    import {
+        mountAcademicBus
+    } from "../scripts/academicBus";
+
+    document.querySelectorAll<HTMLElement>(
+        "[data-bus]"
+    ).forEach(mountAcademicBus);
+
+    // ========================================
+    // COURSE POWER ACTIVATION
+    // ========================================
+
+    const POWER_DELAY = 400;
+
+    const motion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    );
+
+    document.querySelectorAll<HTMLElement>(
+        "[data-bus]"
+    ).forEach(bus => {
+
+        const explorer = bus.closest(
+            "[data-academic-explorer]"
+        );
+
+        const resetters: (() => void)[] = [];
+
+        bus.querySelectorAll<HTMLElement>(
+            "[data-instrument]"
+        ).forEach(card => {
+
+            const module = card.closest<HTMLElement>(
+                "[data-bus-module]"
+            );
+
+            const column = card.closest(
+                "[data-bus-column]"
+            );
+
+            if (!module || !column) return;
+
+            const matchingBranch = column.querySelector<SVGGElement>(
+                `[data-branch="${module.dataset.busModule}"]`
+            );
+
+            if (!matchingBranch) return;
+            const branch = matchingBranch;
+
+            const accent = getComputedStyle(card)
+                .getPropertyValue("--instrument-accent")
+                .trim();
+
+            branch.style.setProperty(
+                "--branch-accent",
+                accent || "#438FD0"
+            );
+
+            let hovered = false;
+            let focused = false;
+            let timer = 0;
+
+            function wantsPower() {
+
+                return (
+                    (hovered || focused) &&
+                    bus.dataset.dragging !== "true" &&
+                    !card.closest("[hidden]")
+                );
+
+            }
+
+            function setPowered(powered: boolean) {
+
+                if (
+                    (card.dataset.powered === "true") === powered
+                ) return;
+
+                if (powered) {
+                    card.dataset.powered = "true";
+                    branch.dataset.powered = "true";
+                } else {
+                    delete card.dataset.powered;
+                    delete branch.dataset.powered;
+                }
+
+                card.dispatchEvent(
+                    new Event("course-power-change")
+                );
+
+            }
+
+            function powerOff() {
+
+                window.clearTimeout(timer);
+
+                timer = 0;
+
+                delete branch.dataset.energized;
+
+                setPowered(false);
+
+            }
+
+            function syncPower() {
+
+                if (!wantsPower()) {
+
+                    powerOff();
+
+                    return;
+
+                }
+
+                if (branch.dataset.energized === "true") {
+                    return;
+                }
+
+                branch.dataset.energized = "true";
+
+                if (motion.matches) {
+
+                    setPowered(true);
+
+                    return;
+
+                }
+
+                timer = window.setTimeout(() => {
+
+                    timer = 0;
+
+                    if (wantsPower()) {
+                        setPowered(true);
+                    } else {
+                        powerOff();
+                    }
+
+                }, POWER_DELAY);
+
+            }
+
+            card.addEventListener("pointerenter", event => {
+
+                if (event.pointerType === "touch") return;
+
+                hovered = true;
+
+                syncPower();
+
+            });
+
+            card.addEventListener("pointerleave", () => {
+
+                hovered = false;
+
+                syncPower();
+
+            });
+
+            card.addEventListener("focus", () => {
+
+                focused = card.matches(":focus-visible");
+
+                syncPower();
+
+            });
+
+            card.addEventListener("blur", () => {
+
+                focused = false;
+
+                syncPower();
+
+            });
+
+            resetters.push(() => {
+
+                hovered = false;
+                focused = false;
+
+                powerOff();
+
+            });
+
+        });
+
+        // Disconnect active instruments when
+        // dragging or switching academic years.
+
+        const observer = new MutationObserver(records => {
+
+            const changedView = records.some(
+                record => record.target === explorer
+            );
+
+            if (
+                changedView ||
+                bus.dataset.dragging === "true"
+            ) {
+                resetters.forEach(reset => reset());
+            }
+
+        });
+
+        observer.observe(bus, {
+            attributes: true,
+            attributeFilter: ["data-dragging"]
+        });
+
+        if (explorer) {
+
+            observer.observe(explorer, {
+                attributes: true,
+                attributeFilter: [
+                    "data-active-year",
+                    "data-active-view"
+                ]
+            });
+
+        }
+
+    });
+
+</script>
+
+<style>
+
+    /* ====================================
+       BUS WORKSPACE
+       ==================================== */
+
+    .bus {
+        --bus-column-width:
+            clamp(300px, 30vw, 390px);
+
+        --bus-card-height:
+            clamp(225px, 27vh, 270px);
+
+        --bus-routing-height:
+            clamp(135px, 18vh, 176px);
+
+        --bus-side-padding:
+            clamp(18px, 2vw, 32px);
+
+        display: flex;
+
+        align-items: flex-start;
+
+        width: 100%;
+        min-height: 0;
+
+        overflow: auto;
+
+        padding:
+            18px
+            4vw
+            24px;
+
+        scrollbar-width: none;
+
+        overscroll-behavior-x: contain;
+
+        scroll-behavior: auto;
+
+        touch-action: pan-x pan-y;
+
+        cursor: grab;
+
+        user-select: none;
+
+        -webkit-user-select: none;
+    }
+
+    .bus::-webkit-scrollbar {
+        display: none;
+    }
+
+    .bus[data-dragging="true"] {
+        cursor: grabbing;
+    }
+
+    .bus:focus-visible {
+        outline: 1px solid #719CB8;
+        outline-offset: -4px;
+    }
+
+    /* ====================================
+       YEAR BANKS
+       ==================================== */
+
+    .bus-bank {
+        flex-shrink: 0;
+
+        min-width: 0;
+
+        margin-block: auto;
+    }
+
+    .bus-bank[hidden] {
+        display: none;
+    }
+
+    .bus-modules {
+        display: flex;
+
+        align-items: center;
+
+        gap: 0;
+    }
+
+    /* ====================================
+       CIRCUIT COLUMNS
+       ==================================== */
+
+    .bus-column {
+        position: relative;
+
+        flex: 0 0 var(--bus-column-width);
+
+        width: var(--bus-column-width);
+
+        display: grid;
+
+        grid-template-rows:
+            var(--bus-card-height)
+            var(--bus-routing-height)
+            var(--bus-card-height);
+    }
+
+    /* ====================================
+       COURSE POSITIONING
+       ==================================== */
+
+    .bus-module {
+        position: relative;
+
+        z-index: 2;
+
+        min-width: 0;
+
+        display: flex;
+
+        padding-inline: var(--bus-side-padding);
+    }
+
+    .bus-module-upper {
+        align-items: flex-end;
+    }
+
+    .bus-module-lower {
+        align-items: flex-start;
+    }
+
+    .bus-module :global(.instrument) {
+        width: 100%;
+        height: 100%;
+    }
+
+    /* Horizontal asymmetry */
+
+    .bus-column[data-pattern="0"]
+    .bus-module-upper {
+
+        padding-left:
+            calc(var(--bus-side-padding) - 8px);
+
+        padding-right:
+            calc(var(--bus-side-padding) + 8px);
+    }
+
+    .bus-column[data-pattern="1"]
+    .bus-module-lower {
+
+        padding-left:
+            calc(var(--bus-side-padding) + 12px);
+
+        padding-right:
+            calc(var(--bus-side-padding) - 12px);
+    }
+
+    .bus-column[data-pattern="2"]
+    .bus-module-upper {
+
+        padding-left:
+            calc(var(--bus-side-padding) + 8px);
+
+        padding-right:
+            calc(var(--bus-side-padding) - 8px);
+    }
+
+    .bus-column[data-pattern="3"]
+    .bus-module-lower {
+
+        padding-left:
+            calc(var(--bus-side-padding) - 10px);
+
+        padding-right:
+            calc(var(--bus-side-padding) + 10px);
+    }
+
+    /* ====================================
+       ELECTRICAL ROUTING
+       ==================================== */
+
+    .bus-routing {
+        position: relative;
+
+        z-index: 1;
+
+        width: 100%;
+        height: 100%;
+
+        pointer-events: none;
+    }
+
+    /* ====================================
+       DRAGGING BEHAVIOUR
+       ==================================== */
+
+    .bus[data-dragging="true"]
+    :global(.instrument) {
+
+        pointer-events: none;
+
+        transform: none;
+    }
+
+    /* ====================================
+       EMPTY ACADEMIC YEARS
+       ==================================== */
+
+    .bus-empty {
+        min-width: 260px;
+
+        padding: 36px;
+
+        border-radius: 18px;
+
+        background: rgba(255, 255, 255, 0.32);
+
+        border: 1px solid rgba(255, 255, 255, 0.8);
+
+        backdrop-filter: blur(16px);
+
+        color: #60758B;
+    }
+
+    .bus-empty-year {
+        display: block;
+
+        margin-bottom: 8px;
+
+        font-size: 22px;
+        font-weight: 600;
+
+        color: #23364D;
+    }
+
+    /* ====================================
+       NAVIGATION CONTROLS
+       ==================================== */
+
+    .bus-controls {
+        display: flex;
+
+        align-items: center;
+        justify-content: center;
+
+        gap: 20px;
+
+        padding: 10px 0 22px;
+    }
+
+    .bus-controls button {
+        display: grid;
+        place-items: center;
+
+        width: 40px;
+        height: 40px;
+
+        border-radius: 50%;
+
+        border: 1px solid rgba(255, 255, 255, 0.95);
+
+        background: linear-gradient(
+            145deg,
+            rgba(255, 255, 255, 0.8),
+            rgba(230, 239, 247, 0.5)
+        );
+
+        backdrop-filter: blur(14px);
+
+        color: #344F6A;
+
+        box-shadow:
+            0 4px 12px rgba(35, 54, 77, 0.06),
+            inset 0 1px 1px white;
+
+        cursor: pointer;
+
+        transition:
+            transform 0.25s ease,
+            background-color 0.25s ease,
+            box-shadow 0.25s ease;
+    }
+
+    .bus-controls button svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .bus-controls button:hover:not(:disabled) {
+        transform: translateY(-3px);
+
+        background-color: white;
+
+        box-shadow:
+            0 8px 18px rgba(35, 54, 77, 0.12),
+            inset 0 1px 1px white;
+    }
+
+    .bus-controls button:active:not(:disabled) {
+        transform: scale(0.94);
+    }
+
+    .bus-controls button:disabled {
+        opacity: 0.35;
+
+        cursor: default;
+    }
+
+    .bus-controls button:focus-visible {
+        outline: 2px solid #719CB8;
+        outline-offset: 4px;
+    }
+
+    /* ====================================
+       HORIZONTAL POSITION INDICATOR
+       ==================================== */
+
+    .bus-progress {
+        position: relative;
+
+        width: clamp(110px, 14vw, 190px);
+        height: 4px;
+
+        border-radius: 10px;
+
+        background: rgba(134, 161, 188, 0.25);
+
+        overflow: hidden;
+    }
+
+    .bus-progress-thumb {
+        position: absolute;
+
+        top: 0;
+        left: 0;
+
+        width: 30%;
+        height: 100%;
+
+        border-radius: inherit;
+
+        background: linear-gradient(
+            90deg,
+            #86ADCD,
+            #507FA7
+        );
+    }
+
+    /* ====================================
+       RESPONSIVE LAYOUT
+       ==================================== */
+
+    @media (max-width: 800px) {
+
+        .bus {
+            --bus-column-width:
+                clamp(265px, 72vw, 330px);
+
+            --bus-card-height: 225px;
+
+            --bus-routing-height: 132px;
+
+            --bus-side-padding: 18px;
+
+            padding-inline: 5vw;
+        }
+
+    }
+
+    @media (max-height: 780px) {
+
+        .bus {
+            --bus-routing-height: 115px;
+            --bus-card-height: 205px;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .bus-controls button {
+            transition: none;
+        }
+
+    }
+
+    /* ========================================
+    FIXED HEIGHT ACADEMIC WORKSPACE
+    ======================================== */
+
+    .bus {
+        height: 100%;
+
+        min-height: 0;
+
+        padding-block: 10px;
+
+        overflow-x: auto;
+        overflow-y: hidden;
+
+        align-items: center;
+
+        box-sizing: border-box;
+
+        scroll-behavior: auto;
+
+        scroll-snap-type: none;
+
+        touch-action: pan-x pan-y;
+
+        container-type: size;
+        container-name: academic-bus;
+    }
+
+    /* Calculate the available board height */
+
+    .bus-bank {
+        --bus-routing-height:
+            clamp(90px, 25cqh, 160px);
+
+        --bus-card-height:
+            min(
+                270px,
+                calc(
+                    (100cqh - var(--bus-routing-height) - 12px)
+                    / 2
+                )
+            );
+
+        margin-block: auto;
+    }
+
+    .bus-column {
+        grid-template-rows:
+            var(--bus-card-height)
+            var(--bus-routing-height)
+            var(--bus-card-height);
+    }
+
+    .bus-module {
+        min-height: 0;
+    }
+
+    .bus-module :global(.instrument) {
+        min-height: 0;
+    }
+
+    /* ========================================
+    COMPACT WORKSPACE
+    ======================================== */
+
+    @container academic-bus (max-height: 490px) {
+
+        .bus-bank {
+            --bus-routing-height: 74px;
+
+            --bus-card-height:
+                calc((100cqh - 86px) / 2);
+        }
+
+        .bus-module :global(.instrument) {
+            padding: 10px 14px;
+        }
+
+        .bus-module :global(.instrument-title) {
+            font-size: 15px;
+        }
+
+        .bus-module :global(.instrument-description) {
+            font-size: 11px;
+            line-height: 1.3;
+        }
+
+        .bus-module :global(.instrument-header) {
+            font-size: 10px;
+        }
+
+    }
+
+    /* ========================================
+    SHORT LANDSCAPE SCREENS
+    ======================================== */
+
+    @container academic-bus (max-height: 360px) {
+
+        .bus-bank {
+            --bus-routing-height: 50px;
+
+            --bus-card-height:
+                calc((100cqh - 60px) / 2);
+        }
+
+        .bus-module :global(.instrument) {
+            padding: 8px 12px;
+        }
+
+        .bus-module :global(.instrument-title) {
+            font-size: 13px;
+        }
+
+        .bus-module :global(.instrument-reveal) {
+            display: none;
+        }
+
+        .bus-module :global(.instrument-status) {
+            display: none;
+        }
+
+}
+
+</style>

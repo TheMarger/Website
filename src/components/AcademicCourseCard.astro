@@ -25,7 +25,8 @@ const accent =
 const status = getCourseStatus(course);
 ---
 
-<article
+<a
+    href={`/academics/${course.code.toLowerCase()}`}
     class:list={[
         "academic-course-card",
         `academic-course-card--${variant}`
@@ -79,4 +80,10 @@ const status = getCourseStatus(course);
 
     </div>
 
-</article>
+</a>
+<style>
+    .academic-course-card:focus-visible {
+        outline: 2px solid var(--course-accent);
+        outline-offset: 3px;
+    }
+</style>

@@ -1,0 +1,63 @@
+---
+const portrait = "";
+---
+
+<section id="about" class="home-section home-about">
+
+    <div class="home-inner home-split">
+
+        <!-- Biography -->
+        <div>
+
+            <h2 class="mb-8 text-4xl font-bold tracking-tight text-navy">
+                About me.
+            </h2>
+
+            <div class="max-w-2xl space-y-6 text-lg leading-relaxed text-slate-gray">
+
+                <p>
+                    I'm a first-year Electrical Engineering student at
+                    the University of Toronto, interested in understanding
+                    how technology works from its fundamental principles
+                    to its practical applications.
+                </p>
+
+                <p>
+                    My interests lie in semiconductors, embedded systems
+                    and computer architecture. I enjoy exploring the
+                    connection between theoretical concepts and the
+                    process of designing, building and testing real systems.
+                </p>
+
+                <p>
+                    Outside of engineering, I enjoy hiking, camping,
+                    fishing and staying active.
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- Personal portrait -->
+        <div class="home-portrait">
+
+            {portrait ? (
+                <img
+                    src={portrait}
+                    alt="Rafay Salman"
+                    loading="lazy"
+                />
+            ) : (
+                <span
+                    class="text-5xl font-bold text-navy"
+                    aria-hidden="true"
+                >
+                    RS.
+                </span>
+            )}
+
+        </div>
+
+    </div>
+
+</section>

@@ -1,0 +1,205 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import "katex/dist/katex.min.css";
+import "../styles/documents.css";
+
+interface DocumentLink {
+    title: string;
+    href: string;
+    active?: boolean;
+}
+
+interface Props {
+    title: string;
+    description?: string;
+
+    backHref: string;
+    backLabel: string;
+
+    sidebarTitle?: string;
+    sidebar?: DocumentLink[];
+}
+
+const {
+    title,
+    description,
+    backHref,
+    backLabel,
+    sidebarTitle = "Contents",
+    sidebar = []
+} = Astro.props;
+
+const hasSidebar = sidebar.length > 0;
+---
+
+<BaseLayout
+    title={`${title} | Rafay Salman`}
+    description={description}
+>
+
+    <div class="document-page">
+
+        <div class="document-container" data-document-shell>
+
+            <!-- Document toolbar -->
+            <div class="document-toolbar">
+
+                <a href={backHref} class="document-back">
+                    <span aria-hidden="true">←</span>
+                    {backLabel}
+                </a>
+
+                {hasSidebar && (
+                    <button
+                        type="button"
+                        class="document-sidebar-toggle"
+                        data-document-sidebar-toggle
+                        aria-expanded="true"
+                        aria-controls="document-sidebar"
+                    >
+                        Hide sidebar
+                    </button>
+                )}
+
+            </div>
+
+            <!-- Document layout -->
+            <div
+                class:list={[
+                    "document-layout",
+                    {
+                        "document-layout--sidebar": hasSidebar
+                    }
+                ]}
+                data-document-layout
+            >
+
+                <!-- Optional sidebar -->
+                {hasSidebar && (
+
+                    <aside
+                        id="document-sidebar"
+                        class="document-sidebar"
+                        data-document-sidebar
+                    >
+
+                        <h2>{sidebarTitle}</h2>
+
+                        <nav aria-label={sidebarTitle}>
+
+                            {sidebar.map(item => (
+                                <a
+                                    href={item.href}
+                                    aria-current={
+                                        item.active
+                                            ? "page"
+                                            : undefined
+                                    }
+                                >
+                                    {item.title}
+                                </a>
+                            ))}
+
+                        </nav>
+
+                    </aside>
+
+                )}
+
+                <!-- Document content -->
+                <article class="document-paper">
+
+                    <h1 class="document-title">
+                        {title}
+                    </h1>
+
+                    <div class="document-prose">
+                        <slot />
+                    </div>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</BaseLayout>
+
+<script>
+    document.querySelectorAll<HTMLElement>(
+        "[data-document-shell]"
+    ).forEach(shell => {
+
+        const toggle = shell.querySelector<HTMLButtonElement>(
+            "[data-document-sidebar-toggle]"
+        );
+
+        const sidebar = shell.querySelector<HTMLElement>(
+            "[data-document-sidebar]"
+        );
+
+        const layout = shell.querySelector<HTMLElement>(
+            "[data-document-layout]"
+        );
+
+        if (!toggle || !sidebar || !layout) return;
+
+        const storageKey = "document-sidebar-expanded";
+
+        // Collapse by default on smaller screens.
+        let expanded = !window.matchMedia(
+            "(max-width: 800px)"
+        ).matches;
+
+        // Restore the visitor's previous preference.
+        try {
+            const saved = sessionStorage.getItem(storageKey);
+
+            if (saved !== null) {
+                expanded = saved === "true";
+            }
+        } catch {}
+
+        // Update sidebar visibility and document layout.
+        const setExpanded = (value: boolean) => {
+
+            sidebar.hidden = !value;
+
+            layout.classList.toggle(
+                "document-layout--sidebar",
+                value
+            );
+
+            toggle.setAttribute(
+                "aria-expanded",
+                String(value)
+            );
+
+            toggle.textContent = value
+                ? "Hide sidebar"
+                : "Show sidebar";
+
+        };
+
+        setExpanded(expanded);
+
+        // Handle sidebar interaction.
+        toggle.addEventListener("click", () => {
+
+            expanded = !expanded;
+
+            setExpanded(expanded);
+
+            try {
+                sessionStorage.setItem(
+                    storageKey,
+                    String(expanded)
+                );
+            } catch {}
+
+        });
+
+    });
+</script>
