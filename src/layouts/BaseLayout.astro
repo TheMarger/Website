@@ -32,31 +32,34 @@ const {
         <Footer />
     </main>
     <script>
-        const glassCards = document.querySelectorAll<HTMLElement>(
+        const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+        document.querySelectorAll<HTMLElement>(
             ".glass-surface[data-glass-interactive]"
-        );
+        ).forEach(card => {
+            let frame = 0;
+            let x = 0;
+            let y = 0;
 
-        glassCards.forEach(card => {
             card.addEventListener("pointermove", event => {
-                if (
-                    event.pointerType === "touch" ||
-                    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-                ) {
-                    return;
-                }
+                if (event.pointerType === "touch" || motion.matches) return;
+                x = event.clientX;
+                y = event.clientY;
+                if (frame) return;
 
-                const rect = card.getBoundingClientRect();
+                frame = requestAnimationFrame(() => {
+                    frame = 0;
+                    const rect = card.getBoundingClientRect();
+                    if (!rect.width || !rect.height) return;
 
-                if (!rect.width || !rect.height) return;
+                    card.style.setProperty("--glass-x", `${100 * (x - rect.left) / rect.width}%`);
+                    card.style.setProperty("--glass-y", `${100 * (y - rect.top) / rect.height}%`);
+                });
+            });
 
-                const x =
-                    ((event.clientX - rect.left) / rect.width) * 100;
-
-                const y =
-                    ((event.clientY - rect.top) / rect.height) * 100;
-
-                card.style.setProperty("--glass-x", `${x}%`);
-                card.style.setProperty("--glass-y", `${y}%`);
+            card.addEventListener("pointerleave", () => {
+                cancelAnimationFrame(frame);
+                frame = 0;
             });
         });
     </script>

@@ -216,7 +216,7 @@
 
     margin: 24px auto;
 
-    border-radius: 5px;
+    border-radius: 6px;
 }
 
 .document-prose blockquote {
@@ -228,6 +228,7 @@
 }
 
 .document-prose pre {
+    max-width: 100%;
     margin-block: 20px;
     padding: 18px;
 
@@ -386,26 +387,6 @@
 
 .document-prose .katex-display > .katex {
     min-width: max-content;
-}
-
-/* Document images */
-
-.document-prose img {
-    display: block;
-
-    max-width: 100%;
-    height: auto;
-
-    margin: 24px auto;
-
-    border-radius: 6px;
-}
-
-/* Code blocks */
-
-.document-prose pre {
-    max-width: 100%;
-    overflow-x: auto;
 }
 
 .document-prose pre code {

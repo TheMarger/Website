@@ -796,6 +796,10 @@ const layerInfo = [
         z-index: 0;
     }
 
+    .processor-scene[data-paused] :is(.terminal-pulse, .electrical-signal) {
+        animation-play-state: paused;
+    }
+
     .terminal-pulse {
         fill: #438BC4;
         stroke: #438BC4;
@@ -891,38 +895,47 @@ const layerInfo = [
 
     if (scene && processor) {
 
-        scene.addEventListener("pointermove", (event) => {
+        const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        let frame = 0;
+        let x = 0;
+        let y = 0;
 
-            const rect = scene.getBoundingClientRect();
-
-            const x = event.clientX - rect.left;
-            const y = event.clientY - rect.top;
-
-            const centerX = rect.width / 2;
-            const centerY = rect.height / 2;
-
-            const rotateX = -((y - centerY) / centerY) * 12;
-            const rotateY = ((x - centerX) / centerX) * 12;
-
-            processor.style.transform =
-                `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-
-            const shadowX = -rotateY * 0.9;
-            const shadowY = rotateX * 0.6;
-
-            scene.style.setProperty("--shadow-x", `${shadowX}px`);
-            scene.style.setProperty("--shadow-y", `${shadowY}px`);
-        });
-
-        
-
-        scene.addEventListener("pointerleave", () => {
-            processor.style.transform =
-            "rotateX(0deg) rotateY(0deg)";
-
+        const resetTilt = () => {
+            cancelAnimationFrame(frame);
+            frame = 0;
+            processor.style.transform = "rotateX(0deg) rotateY(0deg)";
             scene.style.setProperty("--shadow-x", "0px");
             scene.style.setProperty("--shadow-y", "0px");
+        };
+
+        const observer = new IntersectionObserver(entries => {
+            const visible = entries[entries.length - 1].isIntersecting;
+            scene.toggleAttribute("data-paused", !visible);
+            if (!visible) resetTilt();
         });
+        observer.observe(scene);
+
+        scene.addEventListener("pointermove", event => {
+            if (motion.matches || event.pointerType === "touch") return;
+            x = event.clientX;
+            y = event.clientY;
+            if (frame) return;
+
+            frame = requestAnimationFrame(() => {
+                frame = 0;
+                const rect = scene.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                const rotateX = (0.5 - (y - rect.top) / rect.height) * 24;
+                const rotateY = ((x - rect.left) / rect.width - 0.5) * 24;
+
+                processor.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+                scene.style.setProperty("--shadow-x", `${-rotateY * 0.9}px`);
+                scene.style.setProperty("--shadow-y", `${rotateX * 0.6}px`);
+            });
+        });
+
+        scene.addEventListener("pointerleave", resetTilt);
+        motion.addEventListener("change", resetTilt);
     }
 
     const exhibit = document.querySelector<HTMLElement>(
