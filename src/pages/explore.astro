@@ -1,0 +1,529 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+import SkillIllustration from
+    "../components/SkillIllustration.astro";
+
+import SkillOverview from
+    "../components/SkillOverview.astro";
+
+import {
+    skills,
+    skillCategories
+} from "../data/skills";
+
+import type {
+    Skill
+} from "../data/skills";
+
+import {
+    projects
+} from "../data/projects";
+
+import {
+    courses
+} from "../data/courses";
+
+import "../styles/explore.css";
+
+
+/* ========================================
+   AVAILABLE CATEGORIES
+   ======================================== */
+
+const availableCategories = skillCategories.filter(category =>
+    skills.some(skill =>
+        skill.category === category.id
+    )
+);
+
+
+/* ========================================
+   DATA LOOKUPS
+   ======================================== */
+
+const categoryLabels = new Map(
+    skillCategories.map(category => [
+        category.id,
+        category.label
+    ] as const)
+);
+
+const projectLookup = new Map(
+    projects.map(project => [
+        project.slug,
+        project
+    ] as const)
+);
+
+const courseLookup = new Map(
+    courses.map(course => [
+        course.code,
+        course
+    ] as const)
+);
+
+
+/* ========================================
+   SEARCH INDEX
+   ======================================== */
+
+function buildSearchText(skill: Skill): string {
+
+    const relatedProjects = (skill.projects ?? [])
+        .flatMap(reference => {
+
+            const project = projectLookup.get(
+                reference.slug
+            );
+
+            return [
+                reference.slug.replace(/-/g, " "),
+                project?.title,
+                reference.connection
+            ];
+
+        });
+
+    const relatedCourses = (skill.courses ?? [])
+        .flatMap(reference => {
+
+            const course = courseLookup.get(
+                reference.code
+            );
+
+            return [
+                reference.code,
+                course?.title,
+                course?.officialTitle,
+                reference.connection
+            ];
+
+        });
+
+    const certifications = (skill.certifications ?? [])
+        .flatMap(certification => [
+            certification.title,
+            certification.issuer
+        ]);
+
+    const resources = (skill.resources ?? [])
+        .flatMap(resource => [
+            resource.title,
+            resource.description
+        ]);
+
+    return [
+        skill.title,
+        skill.summary,
+        skill.overview,
+
+        categoryLabels.get(skill.category),
+
+        ...skill.tools,
+        ...skill.concepts,
+
+        ...relatedProjects,
+        ...relatedCourses,
+
+        ...certifications,
+        ...resources
+    ]
+        .filter(Boolean)
+        .join(" ");
+
+}
+---
+
+<BaseLayout
+    title="Explore | Rafay Salman"
+    description="Explore my technical skills through related engineering projects, coursework and practical experience."
+>
+
+    <div class="explore-page">
+
+        <div
+            class="explore-inner"
+            data-skill-explorer
+        >
+
+            <!-- ===================================
+                 PAGE HEADING
+                 =================================== -->
+
+            <header class="explore-heading">
+
+                <div class="explore-heading-content">
+
+                    <h1>Explore.</h1>
+
+                    <p>
+                        Explore my skills through the projects
+                        I've built and the coursework I've studied.
+                    </p>
+
+                </div>
+
+            </header>
+
+
+            <!-- ===================================
+                 TOOLBAR
+                 =================================== -->
+
+            <div class="explore-toolbar">
+
+                <div
+                    class="explore-filters"
+                    role="group"
+                    aria-label="Filter skills by category"
+                >
+
+                    <button
+                        type="button"
+                        class="explore-filter"
+                        data-skill-filter="all"
+                        aria-pressed="true"
+                        aria-controls="skill-grid"
+                        disabled
+                    >
+                        All
+                    </button>
+
+                    {availableCategories.map(category => (
+
+                        <button
+                            type="button"
+                            class="explore-filter"
+                            data-skill-filter={category.id}
+                            aria-pressed="false"
+                            aria-controls="skill-grid"
+                            disabled
+                        >
+                            {category.label}
+                        </button>
+
+                    ))}
+
+                </div>
+
+
+                <!-- Search -->
+
+                <label class="explore-search">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        aria-hidden="true"
+                    >
+
+                        <circle
+                            cx="10.5"
+                            cy="10.5"
+                            r="6.5"
+                        />
+
+                        <path d="M 15.5 15.5 L 21 21" />
+
+                    </svg>
+
+                    <input
+                        type="search"
+                        placeholder="Search skills..."
+                        aria-label="Search skills"
+                        aria-controls="skill-grid"
+                        autocomplete="off"
+                        data-skill-search
+                        disabled
+                    />
+
+                </label>
+
+            </div>
+
+
+            <!-- ===================================
+                 RESULTS INFORMATION
+                 =================================== -->
+
+            <div class="explore-results">
+
+                <p
+                    class="explore-count"
+                    data-skill-count
+                    role="status"
+                    aria-live="polite"
+                    aria-atomic="true"
+                >
+                    {skills.length} of {skills.length} skills
+                </p>
+
+                <button
+                    type="button"
+                    class="explore-reset"
+                    data-skill-reset
+                    hidden
+                >
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+
+                        <path d="
+                            M 3 11
+                            A 9 9 0 1 1 6 19
+                        " />
+
+                        <path d="
+                            M 3 5
+                            V 11
+                            H 9
+                        " />
+
+                    </svg>
+
+                    Reset filters
+
+                </button>
+
+            </div>
+
+
+            <!-- ===================================
+                 SKILL LIBRARY
+                 =================================== -->
+
+            <section
+                class="explore-library"
+                aria-label="Technical skills"
+            >
+
+                <div
+                    id="skill-grid"
+                    class="explore-grid"
+                    data-skill-grid
+                >
+
+                    {skills.map(skill => (
+
+                        <div
+                            class="skill-item"
+                            data-skill-item
+                            data-skill-category={skill.category}
+                            data-skill-search-text={
+                                buildSearchText(skill)
+                            }
+                        >
+
+                            <article
+                                class="skill-card glass-surface"
+                                data-glass-interactive
+                                data-skill-card
+                                data-skill-id={skill.id}
+                                data-skill-category={skill.category}
+                                aria-labelledby={`skill-${skill.id}`}
+                            >
+
+                                <!-- Card header -->
+
+                                <div class="skill-card-header">
+
+                                    <span class="skill-category">
+
+                                        {
+                                            categoryLabels.get(
+                                                skill.category
+                                            )
+                                        }
+
+                                    </span>
+
+                                    <div class="skill-visual">
+
+                                        <SkillIllustration
+                                            icon={skill.icon}
+                                        />
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Skill information -->
+
+                                <div class="skill-card-content">
+
+                                    <h2 id={`skill-${skill.id}`}>
+                                        {skill.title}
+                                    </h2>
+
+                                    <p>
+                                        {skill.summary}
+                                    </p>
+
+                                </div>
+
+
+                                <!-- Card footer -->
+
+                                <div class="skill-card-footer">
+
+                                    <div class="skill-card-tools">
+
+                                        {skill.tools
+                                            .slice(0, 3)
+                                            .map(tool => (
+
+                                                <span class="skill-tool">
+                                                    {tool}
+                                                </span>
+
+                                            ))
+                                        }
+
+                                    </div>
+
+
+                                    <!-- Expansion indicator -->
+
+                                    <span
+                                        class="skill-card-expand"
+                                        aria-hidden="true"
+                                    >
+
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.6"
+                                            stroke-linecap="round"
+                                        >
+
+                                            <path d="
+                                                M 12 5 V 19
+                                                M 5 12 H 19
+                                            " />
+
+                                        </svg>
+
+                                    </span>
+
+                                </div>
+
+
+                                <!-- Full-card interaction button -->
+
+                                <button
+                                    type="button"
+                                    class="skill-open-trigger"
+                                    data-skill-open
+                                    aria-label={`Explore ${skill.title}`}
+                                    aria-haspopup="dialog"
+                                    aria-expanded="false"
+                                    aria-controls={`skill-dialog-${skill.id}`}
+                                ></button>
+
+                            </article>
+
+                        </div>
+
+                    ))}
+
+                </div>
+
+
+                <!-- ===================================
+                     EMPTY SEARCH STATE
+                     =================================== -->
+
+                <div
+                    class="explore-empty"
+                    data-skill-empty
+                    hidden
+                >
+
+                    <svg
+                        viewBox="0 0 64 64"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        aria-hidden="true"
+                    >
+
+                        <circle
+                            cx="27"
+                            cy="27"
+                            r="18"
+                        />
+
+                        <path d="M 40 40 L 55 55" />
+
+                        <path d="
+                            M 21 21 L 33 33
+                            M 33 21 L 21 33
+                        " />
+
+                    </svg>
+
+                    <h2>No matching skills.</h2>
+
+                    <p>
+                        Try another search term or
+                        choose a different category.
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- ===================================
+                 EXPANDED SKILL OVERVIEWS
+                 =================================== -->
+
+            {skills.map(skill => (
+
+                <SkillOverview skill={skill} />
+
+            ))}
+
+        </div>
+
+    </div>
+
+</BaseLayout>
+
+
+<script>
+
+    import {
+        mountSkillExplorer
+    } from "../scripts/skillExplorer";
+
+    import {
+        mountSkillOverview
+    } from "../scripts/skillOverview";
+
+
+    document.querySelectorAll<HTMLElement>(
+        "[data-skill-explorer]"
+    ).forEach(explorer => {
+
+        mountSkillExplorer(explorer);
+
+        mountSkillOverview(explorer);
+
+    });
+
+</script>

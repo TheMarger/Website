@@ -1,0 +1,148 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import "../styles/resume.css";
+
+const pdfUrl = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/documents/resume.pdf`;
+---
+
+<BaseLayout title="Résumé | Rafay Salman" description="View and download Rafay Salman's résumé.">
+
+    <section class="resume-page" data-resume-viewer data-pdf={pdfUrl}>
+
+        <div class="resume-inner">
+
+            <header class="resume-heading">
+                <div>
+                    <h1>Résumé.</h1>
+                    <p>Rafay Salman</p>
+                </div>
+
+                <div class="resume-actions">
+                    <a
+                        href={pdfUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="site-button site-button--secondary"
+                    >
+                        Open PDF
+                    </a>
+
+                    <a
+                        href={pdfUrl}
+                        download="Rafay-Salman-Resume.pdf"
+                        class="site-button site-button--primary"
+                    >
+                        Download PDF <span aria-hidden="true">↓</span>
+                    </a>
+                </div>
+            </header>
+
+            <div class="resume-frame">
+
+                <svg
+                    class="resume-trace resume-trace--left"
+                    viewBox="0 0 48 210"
+                    aria-hidden="true"
+                    focusable="false"
+                >
+                    <g class="resume-trace-wire">
+                        <path d="M48 16 H30 L16 30 V128 L6 138 V180" />
+                        <path d="M48 30 H36 L26 40 V86 L34 94 V118" />
+                        <path d="M16 79 H8 L3 84 V102" />
+                    </g>
+                    <g class="resume-trace-node">
+                        <circle cx="6" cy="180" r="3" />
+                        <circle cx="34" cy="118" r="3" />
+                        <circle cx="3" cy="102" r="2.4" />
+                        <circle cx="16" cy="79" r="2" />
+                    </g>
+                    <path
+                        class="resume-trace-signal"
+                        pathLength="100"
+                        d="M6 180 V138 L16 128 V30 L30 16 H48"
+                    />
+                </svg>
+
+                <svg
+                    class="resume-trace resume-trace--right"
+                    viewBox="0 0 48 210"
+                    aria-hidden="true"
+                    focusable="false"
+                >
+                    <g class="resume-trace-wire">
+                        <path d="M0 189 H17 L35 171 V65 L43 57 V21" />
+                        <path d="M0 175 H12 L24 163 V104 L16 96 V79" />
+                        <path d="M35 125 H43 L46 122 V106" />
+                    </g>
+                    <g class="resume-trace-node">
+                        <circle cx="43" cy="21" r="3" />
+                        <circle cx="16" cy="79" r="3" />
+                        <circle cx="46" cy="106" r="2.4" />
+                        <circle cx="35" cy="125" r="2" />
+                    </g>
+                    <path
+                        class="resume-trace-signal"
+                        pathLength="100"
+                        d="M43 21 V57 L35 65 V171 L17 189 H0"
+                    />
+                </svg>
+
+                <div class="resume-reader">
+
+                    <div class="resume-toolbar" data-reader-controls hidden>
+
+                        <span class="resume-file-name">Résumé.pdf</span>
+
+                        <div class="resume-tools" role="group" aria-label="PDF viewer controls">
+
+                            <div class="resume-pagination" data-pagination hidden>
+                                <button type="button" data-page-step="-1" aria-label="Previous page">‹</button>
+                                <span data-page-count aria-live="polite"></span>
+                                <button type="button" data-page-step="1" aria-label="Next page">›</button>
+                            </div>
+
+                            <button type="button" data-zoom-step="-1" aria-label="Zoom out">−</button>
+                            <span class="resume-zoom" data-zoom-value>100%</span>
+                            <button type="button" data-zoom-step="1" aria-label="Zoom in">+</button>
+                            <button type="button" data-fit>Fit width</button>
+                            <button type="button" data-expand hidden>Expand</button>
+
+                        </div>
+                    </div>
+
+                    <div
+                        class="resume-viewport"
+                        data-resume-viewport
+                        data-lenis-prevent
+                        tabindex="0"
+                        role="region"
+                        aria-label="Résumé document preview"
+                    >
+                        <p class="resume-status" data-resume-status role="status">
+                            Loading résumé. You can also open or download the PDF above.
+                        </p>
+
+                        <div class="resume-paper" data-resume-paper></div>
+                    </div>
+
+                </div>
+
+
+            </div>
+
+            <noscript>
+                <p class="resume-status">Enable JavaScript for the preview, or open the PDF directly.</p>
+            </noscript>
+
+        </div>
+
+    </section>
+
+</BaseLayout>
+
+<script>
+    import { mountResumeViewer } from "../scripts/resumeViewer";
+
+    document.querySelectorAll<HTMLElement>("[data-resume-viewer]")
+        .forEach(mountResumeViewer);
+</script>

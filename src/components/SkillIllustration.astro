@@ -1,0 +1,1231 @@
+---
+import type { SkillIcon } from "../data/skills";
+
+interface Props {
+    icon: SkillIcon;
+}
+
+const { icon } = Astro.props;
+---
+
+<svg
+    class="skill-illustration"
+    viewBox="0 0 120 80"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+>
+
+    <!-- ===================================
+         EMBEDDED SYSTEMS
+         =================================== -->
+
+    {icon === "processor" && (
+
+        <g>
+
+            <!-- External PCB traces -->
+
+            <g class="illustration-secondary">
+
+                <path d="M 38 26 H 23 L 16 19 H 7" />
+                <path d="M 38 40 H 13" />
+                <path d="M 38 54 H 23 L 16 61 H 7" />
+
+                <path d="M 82 26 H 97 L 104 19 H 113" />
+                <path d="M 82 40 H 107" />
+                <path d="M 82 54 H 97 L 104 61 H 113" />
+
+                <circle cx="7" cy="19" r="2" />
+                <circle cx="13" cy="40" r="2" />
+                <circle cx="7" cy="61" r="2" />
+
+                <circle cx="113" cy="19" r="2" />
+                <circle cx="107" cy="40" r="2" />
+                <circle cx="113" cy="61" r="2" />
+
+            </g>
+
+
+            <!-- Electrical signals -->
+
+            <g class="processor-signal">
+
+                <path
+                    pathLength="100"
+                    d="M 7 19 H 16 L 23 26 H 38"
+                />
+
+                <path
+                    pathLength="100"
+                    d="M 113 61 H 104 L 97 54 H 82"
+                />
+
+            </g>
+
+
+            <!-- Processor pins -->
+
+            {Array.from({ length: 5 }, (_, i) => {
+
+                const position = 44 + i * 8;
+
+                return (
+                    <g>
+
+                        <line
+                            x1={position}
+                            y1="12"
+                            x2={position}
+                            y2="18"
+                        />
+
+                        <line
+                            x1={position}
+                            y1="62"
+                            x2={position}
+                            y2="68"
+                        />
+
+                    </g>
+                );
+
+            })}
+
+
+            <!-- Processor housing -->
+
+            <rect
+                x="38"
+                y="18"
+                width="44"
+                height="44"
+                rx="5"
+                fill="var(--illustration-fill)"
+            />
+
+
+            <!-- Processor die -->
+
+            <g class="processor-core">
+
+                <rect
+                    x="48"
+                    y="28"
+                    width="24"
+                    height="24"
+                    rx="2"
+                    fill="var(--illustration-highlight)"
+                    stroke="var(--illustration-accent)"
+                />
+
+                <path d="
+                    M 54 34 H 66
+                    M 54 40 H 66
+                    M 54 46 H 66
+                " />
+
+            </g>
+
+            <circle
+                cx="43"
+                cy="23"
+                r="1.2"
+                fill="currentColor"
+                stroke="none"
+            />
+
+        </g>
+
+    )}
+
+
+    <!-- ===================================
+         C++ PROGRAMMING
+         =================================== -->
+
+    {icon === "programming" && (
+
+        <g>
+
+            <!-- Terminal housing -->
+
+            <rect
+                x="12"
+                y="12"
+                width="96"
+                height="56"
+                rx="5"
+                fill="var(--illustration-fill)"
+            />
+
+            <path d="M 12 25 H 108" />
+
+
+            <!-- Window controls -->
+
+            {[20, 27, 34].map(x => (
+
+                <circle
+                    cx={x}
+                    cy="18.5"
+                    r="1.5"
+                    fill="currentColor"
+                    stroke="none"
+                />
+
+            ))}
+
+
+            <!-- Command prompt -->
+
+            <path
+                d="M 24 36 L 33 43 L 24 50"
+                stroke-width="2"
+            />
+
+
+            <!-- Code lines -->
+
+            <g class="terminal-code">
+
+                <path
+                    pathLength="100"
+                    d="M 42 43 H 69"
+                />
+
+                <path
+                    pathLength="100"
+                    d="M 24 57 H 48"
+                />
+
+            </g>
+
+
+            <!-- Cursor -->
+
+            <g class="terminal-cursor">
+
+                <rect
+                    x="42"
+                    y="37"
+                    width="6"
+                    height="12"
+                    rx="1"
+                    fill="var(--illustration-accent)"
+                    stroke="none"
+                />
+
+            </g>
+
+        </g>
+
+    )}
+
+
+    <!-- ===================================
+         WEB DEVELOPMENT
+         =================================== -->
+
+    {icon === "website" && (
+
+        <g>
+
+            <!-- Browser frame -->
+
+            <rect
+                x="10"
+                y="12"
+                width="100"
+                height="56"
+                rx="5"
+                fill="var(--illustration-fill)"
+            />
+
+            <path d="M 10 25 H 110" />
+
+
+            <!-- Browser controls -->
+
+            {[18, 25, 32].map(x => (
+
+                <circle
+                    cx={x}
+                    cy="18.5"
+                    r="1.5"
+                    fill="currentColor"
+                    stroke="none"
+                />
+
+            ))}
+
+
+            <!-- Page content -->
+
+            <path
+                d="M 21 36 H 51"
+                stroke-width="2.5"
+            />
+
+            <g class="illustration-secondary">
+
+                <path d="
+                    M 21 43 H 50
+                    M 21 49 H 44
+                " />
+
+            </g>
+
+            <rect
+                x="21"
+                y="55"
+                width="20"
+                height="6"
+                rx="1.5"
+                fill="var(--illustration-highlight)"
+                stroke="var(--illustration-accent)"
+            />
+
+
+            <!-- Floating interface component -->
+
+            <g class="website-component">
+
+                <rect
+                    x="61"
+                    y="33"
+                    width="37"
+                    height="26"
+                    rx="3"
+                    fill="var(--illustration-highlight)"
+                    stroke="var(--illustration-accent)"
+                />
+
+                <circle
+                    cx="89"
+                    cy="40"
+                    r="2.5"
+                />
+
+                <path d="
+                    M 66 54
+                    L 76 43
+                    L 82 49
+                    L 86 45
+                    L 93 54
+                " />
+
+            </g>
+
+        </g>
+
+    )}
+
+
+    <!-- ===================================
+         ENGINEERING DESIGN
+         =================================== -->
+
+    {icon === "design" && (
+
+        <g>
+
+            <!-- Construction lines -->
+
+            <g
+                class="illustration-secondary"
+                stroke-dasharray="3 4"
+            >
+
+                <path d="
+                    M 60 6 V 64
+                    M 16 57 H 104
+                " />
+
+            </g>
+
+
+            <!-- Dimension lines -->
+
+            <g class="illustration-secondary">
+
+                <path d="
+                    M 22 66 H 98
+                    M 22 61 V 71
+                    M 98 61 V 71
+                " />
+
+                <path d="
+                    M 28 63 L 22 66 L 28 69
+                    M 92 63 L 98 66 L 92 69
+                " />
+
+            </g>
+
+
+            <!-- Main geometry -->
+
+            <path
+                d="M 22 57 L 60 13 L 98 57 Z"
+                fill="var(--illustration-fill)"
+            />
+
+
+            <!-- Internal geometry -->
+
+            <g class="design-construction">
+
+                <path
+                    d="M 36 51 L 60 24 L 84 51 Z"
+                    fill="var(--illustration-highlight)"
+                    stroke="var(--illustration-accent)"
+                />
+
+                <path
+                    d="M 60 24 V 51"
+                    stroke="var(--illustration-accent)"
+                />
+
+            </g>
+
+
+            <!-- Construction points -->
+
+            {[
+                [22, 57],
+                [60, 13],
+                [98, 57]
+            ].map(([x, y]) => (
+
+                <circle
+                    cx={x}
+                    cy={y}
+                    r="2.5"
+                    fill="var(--illustration-paper)"
+                />
+
+            ))}
+
+        </g>
+
+    )}
+
+
+    <!-- ===================================
+         AUDIO ELECTRONICS
+         =================================== -->
+
+    {icon === "waveform" && (
+
+        <g>
+
+            <!-- Oscilloscope grid -->
+
+            <g class="oscilloscope-grid">
+
+                {Array.from({ length: 7 }, (_, i) => (
+
+                    <line
+                        x1={15 + i * 15}
+                        y1="14"
+                        x2={15 + i * 15}
+                        y2="66"
+                    />
+
+                ))}
+
+                {Array.from({ length: 5 }, (_, i) => (
+
+                    <line
+                        x1="10"
+                        y1={14 + i * 13}
+                        x2="110"
+                        y2={14 + i * 13}
+                    />
+
+                ))}
+
+            </g>
+
+
+            <!-- Reference axes -->
+
+            <path
+                d="
+                    M 7 40 H 113
+                    M 60 8 V 72
+                "
+                class="illustration-secondary"
+            />
+
+
+            <!-- Audio waveform -->
+
+            <g class="audio-waveform">
+
+                <path
+                    d="
+                        M 8 40
+                        Q 21 10 34 40
+                        T 60 40
+                        T 86 40
+                        T 112 40
+                    "
+                    stroke="var(--illustration-accent)"
+                    stroke-width="2.4"
+                />
+
+            </g>
+
+
+            <!-- Signal endpoints -->
+
+            <circle
+                cx="8"
+                cy="40"
+                r="2.5"
+                fill="var(--illustration-paper)"
+            />
+
+            <circle
+                cx="112"
+                cy="40"
+                r="2.5"
+                fill="var(--illustration-paper)"
+            />
+
+        </g>
+
+    )}
+
+
+    <!-- ===================================
+         SEMICONDUCTORS
+         =================================== -->
+
+    {icon === "semiconductor" && (
+
+        <g>
+
+            <!-- Crystal lattice bonds -->
+
+            <g class="illustration-secondary">
+
+                {[16, 40, 64].map(y => (
+
+                    <line
+                        x1="24"
+                        y1={y}
+                        x2="96"
+                        y2={y}
+                    />
+
+                ))}
+
+                {[24, 48, 72, 96].map(x => (
+
+                    <line
+                        x1={x}
+                        y1="16"
+                        x2={x}
+                        y2="64"
+                    />
+
+                ))}
+
+            </g>
+
+
+            <!-- Lattice atoms -->
+
+            {[16, 40, 64].map(y => (
+
+                <g>
+
+                    {[24, 48, 72, 96].map(x => (
+
+                        <circle
+                            cx={x}
+                            cy={y}
+                            r="5"
+                            fill="var(--illustration-fill)"
+                        />
+
+                    ))}
+
+                </g>
+
+            ))}
+
+
+            <!-- Charge transport path -->
+
+            <path
+                d="M 24 40 H 96"
+                stroke="var(--illustration-accent)"
+                stroke-dasharray="3 4"
+                opacity="0.7"
+            />
+
+
+            <!-- Moving electron -->
+
+            <g class="semiconductor-electron">
+
+                <circle
+                    cx="24"
+                    cy="40"
+                    r="5"
+                    fill="var(--illustration-accent)"
+                    stroke="var(--illustration-accent)"
+                />
+
+                <path
+                    d="M 21.5 40 H 26.5"
+                    stroke="var(--illustration-paper)"
+                    stroke-width="1.5"
+                />
+
+            </g>
+
+        </g>
+
+    )}
+
+
+    <!-- ===================================
+         ROBOTICS
+         =================================== -->
+
+    {icon === "robotics" && (
+
+        <g>
+
+            <rect
+                x="36"
+                y="22"
+                width="48"
+                height="42"
+                rx="5"
+                fill="var(--illustration-fill)"
+            />
+
+            <rect
+                x="27"
+                y="32"
+                width="9"
+                height="25"
+                rx="3"
+            />
+
+            <rect
+                x="84"
+                y="32"
+                width="9"
+                height="25"
+                rx="3"
+            />
+
+            <circle cx="49" cy="32" r="5" />
+            <circle cx="71" cy="32" r="5" />
+
+            <path d="M 48 51 H 72" />
+
+            <g
+                class="robot-sensor"
+                stroke="var(--illustration-accent)"
+            >
+
+                <path d="M 48 16 Q 60 6 72 16" />
+
+                <path d="M 40 12 Q 60 -3 80 12" />
+
+            </g>
+
+        </g>
+
+    )}
+
+
+    <!-- ===================================
+         CIRCUIT ANALYSIS
+         =================================== -->
+
+    {icon === "circuit" && (
+
+        <g>
+
+            <path d="
+                M 20 40
+                V 18
+                H 42
+                L 47 10
+                L 55 26
+                L 63 10
+                L 71 26
+                L 76 18
+                H 100
+                V 62
+                H 20
+                V 40
+            " />
+
+            <circle
+                cx="20"
+                cy="40"
+                r="9"
+                fill="var(--illustration-paper)"
+            />
+
+            <path d="
+                M 17 36 H 23
+                M 20 33 V 39
+                M 17 44 H 23
+            " />
+
+            <path
+                class="circuit-current"
+                pathLength="100"
+                d="
+                    M 20 31
+                    V 18
+                    H 42
+                    L 47 10
+                    L 55 26
+                    L 63 10
+                    L 71 26
+                    L 76 18
+                    H 100
+                    V 62
+                    H 20
+                    V 49
+                "
+            />
+
+        </g>
+
+    )}
+
+
+    <!-- ===================================
+         MATHEMATICS
+         =================================== -->
+
+    {icon === "mathematics" && (
+
+        <g>
+
+            <path
+                d="
+                    M 10 60 H 110
+                    M 28 70 V 10
+                "
+                class="illustration-secondary"
+            />
+
+            <path
+                d="M 28 60 Q 75 60 100 12"
+                stroke="var(--illustration-accent)"
+                stroke-width="2"
+            />
+
+            <g class="math-vector">
+
+                <path d="
+                    M 28 60 L 82 22
+                    M 72 23 L 82 22 L 78 32
+                " />
+
+                <circle
+                    cx="82"
+                    cy="22"
+                    r="3"
+                    fill="var(--illustration-highlight)"
+                />
+
+            </g>
+
+        </g>
+
+    )}
+
+</svg>
+
+
+<style>
+
+    /* ========================================
+       SHARED ILLUSTRATION STYLING
+       ======================================== */
+
+    .skill-illustration {
+        --illustration-accent: #477FA8;
+        --illustration-fill: #E0EAF2;
+        --illustration-highlight: #B8D3E6;
+        --illustration-paper: #F5F8FA;
+
+        display: block;
+
+        width: clamp(90px, 9vw, 116px);
+        max-width: 100%;
+
+        height: auto;
+
+        flex-shrink: 0;
+
+        overflow: visible;
+
+        color: #42617E;
+
+        pointer-events: none;
+
+        transition:
+            transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+            color 0.3s ease;
+    }
+
+    .illustration-secondary {
+        opacity: 0.55;
+    }
+
+    .oscilloscope-grid {
+        opacity: 0.14;
+        stroke-width: 1;
+    }
+
+
+    /* ========================================
+       TRANSFORM ORIGINS
+       ======================================== */
+
+    .processor-core,
+    .website-component,
+    .design-construction,
+    .audio-waveform,
+    .math-vector {
+        transform-box: fill-box;
+        transform-origin: center;
+    }
+
+    .math-vector {
+        transform-origin: left bottom;
+    }
+
+
+    /* ========================================
+       INITIAL ANIMATION STATES
+       ======================================== */
+
+    .processor-signal,
+    .circuit-current {
+        stroke: var(--illustration-accent);
+        stroke-width: 2.5;
+
+        stroke-dasharray: 22 100;
+        stroke-dashoffset: 22;
+
+        opacity: 0;
+    }
+
+    .terminal-code {
+        stroke: var(--illustration-accent);
+        stroke-width: 2;
+
+        stroke-dasharray: 100;
+        stroke-dashoffset: 100;
+    }
+
+    .robot-sensor {
+        opacity: 0.55;
+    }
+
+
+    /* ========================================
+       INTERACTIVE STATES
+       ======================================== */
+
+    @media (prefers-reduced-motion: no-preference) {
+
+        :global(.skill-card:is(:hover, :focus-within))
+        .skill-illustration {
+            transform: translateY(-3px) scale(1.045);
+
+            color: #294D70;
+        }
+
+
+        /* Embedded Systems */
+
+        :global(.skill-card:is(:hover, :focus-within))
+        .processor-core {
+            animation:
+                processor-power
+                1.8s
+                ease-in-out
+                infinite;
+        }
+
+        :global(.skill-card:is(:hover, :focus-within))
+        .processor-signal {
+            animation:
+                skill-current
+                1.8s
+                ease-in-out
+                infinite;
+        }
+
+
+        /* Programming */
+
+        :global(.skill-card:is(:hover, :focus-within))
+        .terminal-code {
+            animation:
+                terminal-type
+                2.4s
+                ease-in-out
+                infinite;
+        }
+
+        :global(.skill-card:is(:hover, :focus-within))
+        .terminal-cursor {
+            animation:
+                terminal-move
+                2.4s
+                ease-in-out
+                infinite;
+        }
+
+
+        /* Web Development */
+
+        :global(.skill-card:is(:hover, :focus-within))
+        .website-component {
+            animation:
+                website-lift
+                2.2s
+                ease-in-out
+                infinite;
+        }
+
+
+        /* Engineering Design */
+
+        :global(.skill-card:is(:hover, :focus-within))
+        .design-construction {
+            animation:
+                design-separate
+                2.4s
+                ease-in-out
+                infinite;
+        }
+
+
+        /* Audio Electronics */
+
+        :global(.skill-card:is(:hover, :focus-within))
+        .audio-waveform {
+            animation:
+                waveform-amplitude
+                1.6s
+                ease-in-out
+                infinite;
+        }
+
+
+        /* Semiconductors */
+
+        :global(.skill-card:is(:hover, :focus-within))
+        .semiconductor-electron {
+            animation:
+                electron-transfer
+                2.8s
+                ease-in-out
+                infinite;
+        }
+
+
+        /* Robotics */
+
+        :global(.skill-card:is(:hover, :focus-within))
+        .robot-sensor {
+            animation:
+                sensor-scan
+                1.5s
+                ease-in-out
+                infinite;
+        }
+
+
+        /* Circuit Analysis */
+
+        :global(.skill-card:is(:hover, :focus-within))
+        .circuit-current {
+            animation:
+                skill-current
+                2.2s
+                linear
+                infinite;
+        }
+
+
+        /* Mathematics */
+
+        :global(.skill-card:is(:hover, :focus-within))
+        .math-vector {
+            animation:
+                vector-rotate
+                2.6s
+                ease-in-out
+                infinite;
+        }
+
+    }
+
+
+    /* ========================================
+       EMBEDDED SYSTEMS ANIMATIONS
+       ======================================== */
+
+    @keyframes processor-power {
+
+        0%,
+        100% {
+            transform: scale(1);
+            filter: drop-shadow(
+                0 0 0 rgba(71, 127, 168, 0)
+            );
+        }
+
+        50% {
+            transform: scale(1.1);
+            filter: drop-shadow(
+                0 0 3px rgba(71, 127, 168, 0.65)
+            );
+        }
+
+    }
+
+    @keyframes skill-current {
+
+        0% {
+            stroke-dashoffset: 22;
+            opacity: 0;
+        }
+
+        15% {
+            opacity: 1;
+        }
+
+        80% {
+            opacity: 1;
+        }
+
+        100% {
+            stroke-dashoffset: -100;
+            opacity: 0;
+        }
+
+    }
+
+
+    /* ========================================
+       PROGRAMMING ANIMATIONS
+       ======================================== */
+
+    @keyframes terminal-type {
+
+        0%,
+        10% {
+            stroke-dashoffset: 100;
+        }
+
+        55%,
+        80% {
+            stroke-dashoffset: 0;
+        }
+
+        100% {
+            stroke-dashoffset: 100;
+        }
+
+    }
+
+    @keyframes terminal-move {
+
+        0%,
+        10% {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        55% {
+            transform: translateX(31px);
+            opacity: 1;
+        }
+
+        65% {
+            transform: translateX(31px);
+            opacity: 0.2;
+        }
+
+        80% {
+            transform: translateX(31px);
+            opacity: 1;
+        }
+
+        100% {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+    }
+
+
+    /* ========================================
+       WEB DEVELOPMENT ANIMATION
+       ======================================== */
+
+    @keyframes website-lift {
+
+        0%,
+        100% {
+            transform: translate(0, 0);
+        }
+
+        50% {
+            transform: translate(5px, -6px);
+
+            filter: drop-shadow(
+                0 3px 3px rgba(35, 54, 77, 0.2)
+            );
+        }
+
+    }
+
+
+    /* ========================================
+       ENGINEERING DESIGN ANIMATION
+       ======================================== */
+
+    @keyframes design-separate {
+
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-7px);
+        }
+
+    }
+
+
+    /* ========================================
+       AUDIO ANIMATION
+       ======================================== */
+
+    @keyframes waveform-amplitude {
+
+        0%,
+        100% {
+            transform: scaleY(1);
+        }
+
+        30% {
+            transform: scaleY(1.55);
+        }
+
+        65% {
+            transform: scaleY(0.65);
+        }
+
+        85% {
+            transform: scaleY(1.25);
+        }
+
+    }
+
+
+    /* ========================================
+       SEMICONDUCTOR ANIMATION
+       ======================================== */
+
+    @keyframes electron-transfer {
+
+        0%,
+        10% {
+            transform: translateX(0);
+        }
+
+        25%,
+        35% {
+            transform: translateX(24px);
+        }
+
+        50%,
+        60% {
+            transform: translateX(48px);
+        }
+
+        75%,
+        85% {
+            transform: translateX(72px);
+        }
+
+        100% {
+            transform: translateX(0);
+        }
+
+    }
+
+
+    /* ========================================
+       ADDITIONAL ILLUSTRATION ANIMATIONS
+       ======================================== */
+
+    @keyframes sensor-scan {
+
+        0%,
+        100% {
+            opacity: 0.4;
+            transform: translateY(0);
+        }
+
+        50% {
+            opacity: 1;
+            transform: translateY(-3px);
+        }
+
+    }
+
+    @keyframes vector-rotate {
+
+        0%,
+        100% {
+            transform: rotate(0deg);
+        }
+
+        50% {
+            transform: rotate(-15deg);
+        }
+
+    }
+
+
+    /* ========================================
+       ACCESSIBILITY
+       ======================================== */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .skill-illustration {
+            transition: none;
+        }
+
+    }
+
+</style>

@@ -1,0 +1,509 @@
+---
+import SkillIllustration from "./SkillIllustration.astro";
+
+import { skillCategories } from "../data/skills";
+import type { Skill } from "../data/skills";
+
+import { projects } from "../data/projects";
+import { courses } from "../data/courses";
+
+import "../styles/skillOverview.css";
+import "../styles/skillConnections.css";
+
+
+/* ========================================
+   INTERFACES
+   ======================================== */
+
+interface Props {
+    skill: Skill;
+}
+
+interface Reference {
+    type: string;
+    title: string;
+    description?: string;
+    href?: string;
+    external?: boolean;
+}
+
+const { skill } = Astro.props;
+
+const category = skillCategories.find(
+    item => item.id === skill.category
+);
+
+const references: Reference[] = [];
+
+
+/* ========================================
+   PROJECT REFERENCES
+   ======================================== */
+
+for (const reference of skill.projects ?? []) {
+
+    const project = projects.find(
+        item => item.slug === reference.slug
+    );
+
+    if (project) {
+
+        references.push({
+            type: "Project",
+            title: project.title,
+            description: reference.connection,
+
+            href:
+                project.href ??
+                `/projects/${project.slug}`
+        });
+
+    }
+
+}
+
+
+/* ========================================
+   COURSE REFERENCES
+   ======================================== */
+
+for (const reference of skill.courses ?? []) {
+
+    const course = courses.find(
+        item => item.code === reference.code
+    );
+
+    if (course) {
+
+        references.push({
+            type: `Coursework / ${course.code}`,
+            title: course.title,
+            description: reference.connection,
+
+            href:
+                `/academics/${course.code.toLowerCase()}`
+        });
+
+    }
+
+}
+
+
+/* ========================================
+   CERTIFICATIONS
+   ======================================== */
+
+for (const certification of skill.certifications ?? []) {
+
+    references.push({
+
+        type: "Certification",
+        title: certification.title,
+
+        description: [
+            certification.issuer,
+            certification.date
+        ]
+            .filter(Boolean)
+            .join(" · "),
+
+        href: certification.href,
+
+        external: Boolean(certification.href)
+
+    });
+
+}
+
+
+/* ========================================
+   ADDITIONAL RESOURCES
+   ======================================== */
+
+for (const resource of skill.resources ?? []) {
+
+    references.push({
+
+        type: "Resource",
+        title: resource.title,
+        description: resource.description,
+        href: resource.href,
+
+        external: true
+
+    });
+
+}
+---
+
+<dialog
+    id={`skill-dialog-${skill.id}`}
+    class="skill-overview"
+    data-skill-dialog={skill.id}
+    data-overview-category={skill.category}
+    data-lenis-prevent
+    aria-labelledby={`overview-title-${skill.id}`}
+    aria-describedby={`overview-description-${skill.id}`}
+>
+
+    <div
+        class="skill-overview-panel"
+        data-overview-panel
+    >
+
+        <!-- Ambient glass illumination -->
+
+        <div
+            class="overview-ambient"
+            aria-hidden="true"
+        ></div>
+
+
+        <!-- Close button -->
+
+        <button
+            type="button"
+            class="overview-close"
+            data-overview-close
+            aria-label="Close skill overview"
+            autofocus
+        >
+
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                aria-hidden="true"
+            >
+
+                <path d="
+                    M 6 6 L 18 18
+                    M 18 6 L 6 18
+                " />
+
+            </svg>
+
+        </button>
+
+
+        <!-- Scrollable content -->
+
+        <div
+            class="overview-scroll"
+            data-overview-scroll
+            data-lenis-prevent
+        >
+
+            <div class="overview-content">
+
+                <!-- ===================================
+                     SKILL HEADER
+                     =================================== -->
+
+                <header class="overview-header">
+
+                    <div class="overview-heading">
+
+                        <div class="overview-label">
+
+                            <span
+                                class="overview-node"
+                                aria-hidden="true"
+                            ></span>
+
+                            {category?.label}
+
+                        </div>
+
+                        <h2 id={`overview-title-${skill.id}`}>
+                            {skill.title}
+                        </h2>
+
+                    </div>
+
+
+                    <!-- Skill illustration -->
+
+                    <div
+                        class="overview-illustration"
+                        aria-hidden="true"
+                    >
+
+                        <SkillIllustration
+                            icon={skill.icon}
+                        />
+
+                    </div>
+
+                </header>
+
+
+                <!-- ===================================
+                     TECHNICAL OVERVIEW
+                     =================================== -->
+
+                <p
+                    id={`overview-description-${skill.id}`}
+                    class="overview-description"
+                >
+                    {skill.overview}
+                </p>
+
+
+                <!-- ===================================
+                     TECHNICAL SPECIFICATIONS
+                     =================================== -->
+
+                {(
+                    skill.tools.length > 0 ||
+                    skill.concepts.length > 0
+                ) && (
+
+                    <div class="overview-specifications">
+
+                        <!-- Tools and methods -->
+
+                        {skill.tools.length > 0 && (
+
+                            <section class="overview-specification">
+
+                                <h3 class="overview-section-title">
+                                    Tools & Methods
+                                </h3>
+
+                                <ul class="overview-tags">
+
+                                    {skill.tools.map(tool => (
+
+                                        <li class="overview-tag">
+                                            {tool}
+                                        </li>
+
+                                    ))}
+
+                                </ul>
+
+                            </section>
+
+                        )}
+
+
+                        <!-- Technical concepts -->
+
+                        {skill.concepts.length > 0 && (
+
+                            <section class="overview-specification">
+
+                                <h3 class="overview-section-title">
+                                    Technical Focus
+                                </h3>
+
+                                <ul class="overview-concepts">
+
+                                    {skill.concepts.map(concept => (
+
+                                        <li>
+                                            {concept}
+                                        </li>
+
+                                    ))}
+
+                                </ul>
+
+                            </section>
+
+                        )}
+
+                    </div>
+
+                )}
+
+
+                <!-- ===================================
+                     CONNECTED REFERENCES
+                     =================================== -->
+
+                {references.length > 0 && (
+
+                    <section class="overview-references">
+
+                        <h3
+                            class="
+                                overview-section-title
+                                overview-reference-heading
+                            "
+                        >
+
+                            <span
+                                class="overview-node"
+                                aria-hidden="true"
+                            ></span>
+
+                            Related Work
+
+                        </h3>
+
+
+                        <!-- Circuit branches -->
+
+                        <ul class="overview-circuit">
+
+                            {references.map((reference, index) => {
+
+                                const Tag =
+                                    reference.href
+                                        ? "a"
+                                        : "div";
+
+                                return (
+
+                                    <li
+                                        class="overview-branch"
+                                        style={`
+                                            --branch-delay: ${
+                                                400 +
+                                                Math.min(index * 110, 550)
+                                            }ms
+                                        `}
+                                    >
+
+                                        <!-- Electrical connection -->
+
+                                        <svg
+                                            class="overview-wire"
+                                            viewBox="0 0 36 30"
+                                            fill="none"
+                                            aria-hidden="true"
+                                        >
+
+                                            <!-- Idle trace -->
+
+                                            <path
+                                                class="overview-wire-base"
+                                                d="
+                                                    M 1 0
+                                                    V 10
+                                                    L 13 22
+                                                    H 30
+                                                "
+                                            />
+
+
+                                            <!-- Travelling signal -->
+
+                                            <path
+                                                class="overview-wire-pulse"
+                                                pathLength="100"
+                                                d="
+                                                    M 1 0
+                                                    V 10
+                                                    L 13 22
+                                                    H 30
+                                                "
+                                            />
+
+
+                                            <!-- Activated trace -->
+
+                                            <path
+                                                class="overview-wire-active"
+                                                pathLength="100"
+                                                d="
+                                                    M 1 0
+                                                    V 10
+                                                    L 13 22
+                                                    H 30
+                                                "
+                                            />
+
+
+                                            <!-- Connection terminal -->
+
+                                            <circle
+                                                class="overview-wire-node"
+                                                cx="30"
+                                                cy="22"
+                                                r="3.5"
+                                            />
+
+                                        </svg>
+
+
+                                        <!-- Reference card -->
+
+                                        <Tag
+                                            class="overview-reference"
+                                            href={reference.href}
+                                            target={
+                                                reference.external
+                                                    ? "_blank"
+                                                    : undefined
+                                            }
+                                            rel={
+                                                reference.external
+                                                    ? "noopener noreferrer"
+                                                    : undefined
+                                            }
+                                        >
+
+                                            <div class="reference-content">
+
+                                                <span class="reference-type">
+                                                    {reference.type}
+                                                </span>
+
+                                                <h4>
+                                                    {reference.title}
+                                                </h4>
+
+                                                {reference.description && (
+
+                                                    <p>
+                                                        {reference.description}
+                                                    </p>
+
+                                                )}
+
+                                            </div>
+
+
+                                            <!-- Navigation indicator -->
+
+                                            {reference.href && (
+
+                                                <span
+                                                    class="reference-arrow"
+                                                    aria-hidden="true"
+                                                >
+                                                    {
+                                                        reference.external
+                                                            ? "↗"
+                                                            : "→"
+                                                    }
+                                                </span>
+
+                                            )}
+
+                                        </Tag>
+
+                                    </li>
+
+                                );
+
+                            })}
+
+                        </ul>
+
+                    </section>
+
+                )}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</dialog>

@@ -1,0 +1,380 @@
+/* ========================================
+   CONNECTED REFERENCES
+   ======================================== */
+
+.skill-overview .overview-reference-heading {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
+    gap: 14px;
+
+    margin-bottom: 12px;
+    padding-left: 4px;
+}
+
+
+/* Connect heading terminal to the circuit */
+
+.skill-overview .overview-reference-heading::after {
+    content: "";
+
+    position: absolute;
+
+    left: 8px;
+    top: calc(50% + 4px);
+
+    height: calc(50% + 8px);
+    width: 1px;
+
+    background: #A2B5C6;
+
+    pointer-events: none;
+}
+
+
+/* ========================================
+   CIRCUIT CONTAINER
+   ======================================== */
+
+.overview-circuit {
+    --wire-neutral: #A2B5C6;
+    --wire-active: var(--overview-accent);
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.overview-branch {
+    position: relative;
+
+    min-width: 0;
+
+    padding: 0 0 12px 45px;
+}
+
+
+/* ========================================
+   VERTICAL CIRCUIT TRACE
+   ======================================== */
+
+.overview-branch::before {
+    content: "";
+
+    position: absolute;
+
+    left: 8px;
+    top: 0;
+    bottom: 0;
+
+    width: 1px;
+
+    background: var(--wire-neutral);
+
+    pointer-events: none;
+}
+
+
+/* Terminate the circuit at the final reference */
+
+.overview-branch:last-child {
+    padding-bottom: 0;
+}
+
+.overview-branch:last-child::before {
+    bottom: auto;
+
+    height: 9px;
+}
+
+
+/* ========================================
+   ANGLED CIRCUIT BRANCHES
+   ======================================== */
+
+.overview-wire {
+    position: absolute;
+
+    left: 7px;
+    top: 9px;
+
+    width: 36px;
+    height: 30px;
+
+    overflow: visible;
+
+    pointer-events: none;
+}
+
+.overview-wire path {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    vector-effect: non-scaling-stroke;
+}
+
+
+/* Idle connection */
+
+.overview-wire-base {
+    stroke: var(--wire-neutral);
+    stroke-width: 1.2;
+}
+
+
+/* Electrical signal layers */
+
+.overview-wire-pulse,
+.overview-wire-active {
+    stroke: var(--wire-active);
+    stroke-width: 2;
+
+    opacity: 0;
+}
+
+
+/* Travelling electrical signal */
+
+.overview-wire-pulse {
+    stroke-dasharray: 20 100;
+    stroke-dashoffset: 20;
+}
+
+
+/* Persistent hover illumination */
+
+.overview-wire-active {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+
+    transition:
+        stroke-dashoffset 420ms var(--overview-easing),
+        opacity 200ms ease;
+}
+
+
+/* ========================================
+   CONNECTION TERMINALS
+   ======================================== */
+
+.overview-wire-node {
+    fill: #F4F8FC;
+    stroke: #8BA5BA;
+    stroke-width: 1.3;
+
+    vector-effect: non-scaling-stroke;
+
+    transition:
+        fill 250ms ease,
+        stroke 250ms ease,
+        filter 250ms ease;
+}
+
+
+/* ========================================
+   REFERENCE CARD REFINEMENTS
+   ======================================== */
+
+.skill-overview .overview-branch .overview-reference {
+    margin-top: 0;
+
+    overflow-wrap: anywhere;
+}
+
+
+/*
+   Keep reference cards aligned with their circuit
+   terminals while interacting with them.
+*/
+
+.skill-overview .overview-branch a.overview-reference:hover,
+.skill-overview .overview-branch a.overview-reference:focus-visible {
+    transform: none;
+
+    background: rgba(255, 255, 255, 0.94);
+
+    border-color: var(--overview-accent);
+}
+
+
+/* ========================================
+   KEYBOARD INTERACTION
+   ======================================== */
+
+.overview-branch:has(a:focus-visible)
+.overview-wire-active {
+    stroke-dashoffset: 0;
+
+    opacity: 1;
+}
+
+.overview-branch:has(a:focus-visible)
+.overview-wire-node {
+    fill: var(--wire-active);
+    stroke: #F4F8FC;
+
+    filter: drop-shadow(
+        0 0 4px var(--wire-active)
+    );
+}
+
+
+/* ========================================
+   HOVER INTERACTION
+   ======================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+    /* Illuminate the selected trace */
+
+    .overview-branch:has(a:hover)
+    .overview-wire-active {
+        stroke-dashoffset: 0;
+
+        opacity: 1;
+    }
+
+
+    /* Activate the connection terminal */
+
+    .overview-branch:has(a:hover)
+    .overview-wire-node {
+        fill: var(--wire-active);
+        stroke: #F4F8FC;
+
+        filter: drop-shadow(
+            0 0 4px var(--wire-active)
+        );
+    }
+
+}
+
+
+/* ========================================
+   INITIAL ELECTRICAL SIGNAL
+   ======================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+
+    .skill-overview[data-state="open"]
+    .overview-wire-pulse {
+
+        animation:
+            overview-branch-signal
+            680ms
+            ease-in-out
+            var(--branch-delay)
+            both;
+
+    }
+
+
+    /* Terminal illuminates as the signal arrives */
+
+    .skill-overview[data-state="open"]
+    .overview-wire-node {
+
+        animation:
+            overview-terminal-flash
+            450ms
+            ease-out
+            calc(var(--branch-delay) + 480ms);
+
+    }
+
+}
+
+
+/* Electrical signal travelling along the branch */
+
+@keyframes overview-branch-signal {
+
+    0% {
+        stroke-dashoffset: 20;
+        opacity: 0;
+    }
+
+    15%,
+    80% {
+        opacity: 1;
+    }
+
+    100% {
+        stroke-dashoffset: -100;
+        opacity: 0;
+    }
+
+}
+
+
+/* Terminal activation */
+
+@keyframes overview-terminal-flash {
+
+    0%,
+    100% {
+        filter: none;
+    }
+
+    45% {
+        filter: drop-shadow(
+            0 0 4px var(--wire-active)
+        );
+
+        stroke: var(--wire-active);
+    }
+
+}
+
+
+/* ========================================
+   RESPONSIVE CIRCUIT ROUTING
+   ======================================== */
+
+@media (max-width: 520px) {
+
+    .overview-branch {
+        padding-left: 34px;
+    }
+
+    .overview-wire {
+        width: 26px;
+        height: 22px;
+    }
+
+    .skill-overview
+    .overview-branch
+    .overview-reference {
+        padding: 14px;
+
+        gap: 10px;
+    }
+
+    .overview-reference .reference-arrow {
+        width: 28px;
+        height: 28px;
+    }
+
+}
+
+
+/* ========================================
+   REDUCED MOTION
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .overview-wire-active,
+    .overview-wire-node {
+        transition: none;
+        animation: none;
+    }
+
+    .overview-wire-pulse {
+        animation: none;
+    }
+
+}

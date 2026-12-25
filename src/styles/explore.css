@@ -1,0 +1,963 @@
+/* ========================================
+   EXPLORE PAGE
+   ======================================== */
+
+.explore-page {
+    --explore-navy: #1C3048;
+    --explore-text: #354B60;
+    --explore-muted: #50667A;
+    --explore-accent: #507FA7;
+
+    --explore-border: rgba(93, 121, 145, 0.25);
+
+    --explore-width: 1160px;
+    --explore-gutter: clamp(22px, 5vw, 80px);
+
+    --explore-easing: cubic-bezier(0.22, 1, 0.36, 1);
+
+    position: relative;
+    isolation: isolate;
+
+    min-height: 85svh;
+
+    padding:
+        clamp(48px, 6vw, 88px)
+        var(--explore-gutter)
+        clamp(64px, 8vw, 110px);
+
+    color: var(--explore-navy);
+
+    background:
+        radial-gradient(
+            ellipse at 90% 5%,
+            rgba(162, 190, 216, 0.35),
+            transparent 55%
+        ),
+        radial-gradient(
+            ellipse at 8% 85%,
+            rgba(195, 208, 221, 0.30),
+            transparent 60%
+        ),
+        linear-gradient(
+            135deg,
+            rgba(244, 243, 237, 0.65),
+            rgba(228, 235, 241, 0.55)
+        );
+}
+
+.explore-page [hidden] {
+    display: none;
+}
+
+
+/* ========================================
+   CONTENT CONTAINER
+   ======================================== */
+
+.explore-inner {
+    position: relative;
+
+    width: 100%;
+    max-width: var(--explore-width);
+
+    margin-inline: auto;
+}
+
+
+/* ========================================
+   PAGE HEADING
+   ======================================== */
+
+.explore-heading {
+    display: flex;
+
+    align-items: flex-end;
+    justify-content: space-between;
+
+    gap: 24px;
+
+    margin-bottom: clamp(32px, 4vw, 48px);
+}
+
+.explore-heading-content {
+    max-width: 660px;
+}
+
+.explore-heading h1 {
+    margin: 0;
+
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 700;
+
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+
+    color: var(--explore-navy);
+}
+
+.explore-heading p {
+    max-width: 560px;
+
+    margin-top: 16px;
+
+    font-size: clamp(1rem, 1.5vw, 1.125rem);
+    line-height: 1.7;
+
+    color: var(--explore-text);
+}
+
+
+/* ========================================
+   TOOLBAR
+   ======================================== */
+
+.explore-toolbar {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 20px;
+}
+
+
+/* ========================================
+   CATEGORY FILTERS
+   ======================================== */
+
+.explore-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 6px;
+}
+
+.explore-filter {
+    position: relative;
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    min-height: 42px;
+    padding-inline: 16px;
+
+    border: 1px solid transparent;
+    border-radius: 9px;
+
+    background: transparent;
+
+    color: var(--explore-text);
+
+    font-size: 0.925rem;
+    font-weight: 500;
+
+    white-space: nowrap;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.3s var(--explore-easing),
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        color 0.25s ease;
+}
+
+
+/* Selected category */
+
+.explore-filter[aria-pressed="true"] {
+    background-color: #293F59;
+
+    color: #F7F9FC;
+
+    border-color: rgba(255, 255, 255, 0.25);
+
+    box-shadow:
+        0 3px 8px rgba(35, 54, 77, 0.12),
+        0 6px 18px rgba(35, 54, 77, 0.06),
+        inset 0 1px 1px rgba(255, 255, 255, 0.18);
+}
+
+
+/* Filter interactions */
+
+@media (hover: hover) and (pointer: fine) {
+
+    .explore-filter:not(
+        [aria-pressed="true"]
+    ):not(:disabled):hover {
+        background-color: rgba(255, 255, 255, 0.6);
+
+        border-color: rgba(113, 156, 184, 0.38);
+
+        color: var(--explore-navy);
+
+        transform: translateY(-2px);
+
+        box-shadow:
+            0 4px 12px rgba(35, 54, 77, 0.06);
+    }
+
+    .explore-filter[aria-pressed="true"]:hover {
+        background-color: #344F6D;
+    }
+
+}
+
+.explore-filter:not(:disabled):active {
+    transform: scale(0.96);
+}
+
+.explore-filter:focus-visible {
+    outline: 2px solid var(--explore-accent);
+    outline-offset: 4px;
+}
+
+.explore-filter:disabled {
+    cursor: default;
+}
+
+
+/* ========================================
+   SEARCH FIELD
+   ======================================== */
+
+.explore-search {
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    width: min(100%, 280px);
+    min-height: 46px;
+
+    padding-inline: 16px;
+
+    border: 1px solid rgba(93, 121, 145, 0.32);
+    border-radius: 11px;
+
+    background: rgba(255, 255, 255, 0.52);
+
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+
+    box-shadow:
+        0 3px 10px rgba(35, 54, 77, 0.04),
+        inset 0 1px 1px rgba(255, 255, 255, 0.85);
+
+    transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.explore-search svg {
+    flex-shrink: 0;
+
+    width: 19px;
+    height: 19px;
+
+    color: var(--explore-muted);
+
+    transition:
+        transform 0.3s var(--explore-easing),
+        color 0.3s ease;
+}
+
+.explore-search input {
+    width: 100%;
+    min-width: 0;
+
+    border: none;
+    outline: none;
+
+    background: transparent;
+
+    color: var(--explore-navy);
+
+    font: inherit;
+    font-size: 0.95rem;
+}
+
+.explore-search input::placeholder {
+    color: var(--explore-muted);
+    opacity: 1;
+}
+
+
+/* Search interactions */
+
+.explore-search:hover {
+    border-color: rgba(80, 127, 167, 0.55);
+
+    background-color: rgba(255, 255, 255, 0.68);
+}
+
+.explore-search:focus-within {
+    border-color: var(--explore-accent);
+
+    background-color: rgba(255, 255, 255, 0.8);
+
+    box-shadow:
+        0 0 0 4px rgba(80, 127, 167, 0.12),
+        0 6px 18px rgba(35, 54, 77, 0.07),
+        inset 0 1px 1px rgba(255, 255, 255, 0.85);
+}
+
+.explore-search:focus-within svg {
+    color: var(--explore-accent);
+
+    transform: scale(1.1);
+}
+
+
+/* ========================================
+   RESULTS INFORMATION
+   ======================================== */
+
+.explore-results {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 16px;
+
+    min-height: 44px;
+
+    margin-top: 8px;
+    margin-bottom: 14px;
+}
+
+.explore-count {
+    margin: 0;
+
+    font-family:
+        "SFMono-Regular",
+        Consolas,
+        "Liberation Mono",
+        monospace;
+
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+
+    color: var(--explore-muted);
+}
+
+
+/* Reset button */
+
+.explore-reset {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 7px;
+
+    min-height: 38px;
+
+    padding-inline: 8px;
+
+    border: none;
+    border-radius: 7px;
+
+    background: transparent;
+
+    color: #365D80;
+
+    font-size: 0.875rem;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease;
+}
+
+.explore-reset svg {
+    width: 16px;
+    height: 16px;
+
+    transition:
+        transform 0.45s var(--explore-easing);
+}
+
+.explore-reset:hover {
+    color: #1E456A;
+
+    background-color: rgba(255, 255, 255, 0.5);
+}
+
+.explore-reset:hover svg {
+    transform: rotate(-70deg);
+}
+
+.explore-reset:focus-visible {
+    outline: 2px solid var(--explore-accent);
+    outline-offset: 3px;
+}
+
+
+/* ========================================
+   SKILL LIBRARY
+   ======================================== */
+
+.explore-library {
+    position: relative;
+}
+
+.explore-grid {
+    display: grid;
+
+    grid-template-columns: repeat(
+        3,
+        minmax(0, 1fr)
+    );
+
+    gap: clamp(16px, 2vw, 24px);
+}
+
+
+/* Independent animation wrapper */
+
+.skill-item {
+    position: relative;
+
+    display: flex;
+
+    min-width: 0;
+}
+
+
+/* ========================================
+   SKILL CARDS
+   ======================================== */
+
+.skill-card {
+    --glass-fill: rgba(242, 247, 251, 0.55);
+    --glass-edge: rgba(163, 183, 201, 0.62);
+
+    position: relative;
+    isolation: isolate;
+
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 265px;
+
+    padding: clamp(22px, 2.3vw, 30px);
+
+    border-radius: 17px;
+
+    overflow: hidden;
+
+    text-align: left;
+}
+
+
+/* ========================================
+   CARD HEADER
+   ======================================== */
+
+.skill-card-header {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: 76px;
+
+    gap: 12px;
+
+    margin-bottom: 18px;
+}
+
+
+/* Category label */
+
+.skill-category {
+    display: inline-flex;
+    align-items: center;
+
+    width: fit-content;
+
+    min-height: 30px;
+    padding: 6px 11px;
+
+    border-radius: 8px;
+
+    border: 1px solid rgba(111, 150, 181, 0.23);
+
+    background: rgba(205, 225, 240, 0.58);
+
+    color: #315575;
+
+    font-size: 0.8rem;
+    font-weight: 500;
+
+    line-height: 1.35;
+
+    transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease;
+}
+
+
+/* ========================================
+   INDIVIDUAL CATEGORY TINTS
+   ======================================== */
+
+.skill-card[data-skill-category="hardware"] {
+    --glass-fill: rgba(230, 241, 249, 0.53);
+}
+
+.skill-card[data-skill-category="software"] {
+    --glass-fill: rgba(239, 241, 250, 0.55);
+}
+
+.skill-card[data-skill-category="design"] {
+    --glass-fill: rgba(242, 243, 247, 0.56);
+}
+
+.skill-card[data-skill-category="theory"] {
+    --glass-fill: rgba(231, 239, 247, 0.56);
+}
+
+
+/* Software */
+
+.skill-card[data-skill-category="software"]
+.skill-category {
+    background: rgba(220, 224, 244, 0.62);
+    border-color: rgba(132, 142, 189, 0.24);
+
+    color: #475783;
+}
+
+
+/* Design */
+
+.skill-card[data-skill-category="design"]
+.skill-category {
+    background: rgba(221, 229, 236, 0.7);
+    border-color: rgba(127, 149, 167, 0.25);
+
+    color: #40596F;
+}
+
+
+/* Engineering theory */
+
+.skill-card[data-skill-category="theory"]
+.skill-category {
+    background: rgba(204, 227, 239, 0.58);
+    border-color: rgba(106, 156, 180, 0.25);
+
+    color: #315D71;
+}
+
+
+/* ========================================
+   ILLUSTRATION CONTAINER
+   ======================================== */
+
+.skill-visual {
+    position: relative;
+
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    width: clamp(90px, 9vw, 116px);
+
+    pointer-events: none;
+}
+
+.skill-visual::before {
+    content: "";
+
+    position: absolute;
+    inset: -12px;
+
+    z-index: -1;
+
+    border-radius: 50%;
+
+    background: radial-gradient(
+        ellipse,
+        rgba(132, 184, 222, 0.28),
+        transparent 70%
+    );
+
+    opacity: 0;
+
+    transition: opacity 0.4s ease;
+}
+
+
+/* ========================================
+   CARD TYPOGRAPHY
+   ======================================== */
+
+.skill-card-content {
+    flex-grow: 1;
+}
+
+.skill-card-content h2 {
+    margin: 0;
+
+    font-size: clamp(1.25rem, 1.7vw, 1.45rem);
+    font-weight: 600;
+
+    line-height: 1.25;
+    letter-spacing: -0.035em;
+
+    color: #1D334C;
+
+    transition: color 0.3s ease;
+}
+
+.skill-card-content p {
+    margin-top: 10px;
+
+    font-size: 0.95rem;
+    line-height: 1.65;
+
+    color: #40556A;
+}
+
+
+/* ========================================
+   CARD FOOTER
+   ======================================== */
+
+.skill-card-footer {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    margin-top: 24px;
+    padding-top: 16px;
+
+    border-top: 1px solid rgba(93, 121, 145, 0.18);
+}
+
+.skill-card-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 5px 12px;
+
+    min-width: 0;
+}
+
+.skill-tool {
+    font-family:
+        "SFMono-Regular",
+        Consolas,
+        "Liberation Mono",
+        monospace;
+
+    font-size: 0.775rem;
+    line-height: 1.6;
+
+    color: #405F7C;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* ========================================
+   EXPANSION INDICATOR
+   ======================================== */
+
+.skill-card-expand {
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    width: 32px;
+    height: 32px;
+
+    border-radius: 50%;
+
+    border: 1px solid rgba(93, 121, 145, 0.25);
+
+    background: rgba(255, 255, 255, 0.55);
+
+    color: #385772;
+
+    transition:
+        transform 0.35s var(--explore-easing),
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.skill-card-expand svg {
+    width: 17px;
+    height: 17px;
+}
+
+
+/* ========================================
+   CARD INTERACTIONS
+   ======================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+    .skill-card:hover .skill-visual::before {
+        opacity: 1;
+    }
+
+    .skill-card:hover .skill-card-content h2 {
+        color: #254F74;
+    }
+
+    .skill-card:hover .skill-category {
+        border-color: rgba(93, 143, 181, 0.45);
+    }
+
+    .skill-card:hover .skill-card-expand {
+        background: #D9E9F5;
+
+        border-color: rgba(80, 127, 167, 0.45);
+
+        box-shadow:
+            0 3px 10px rgba(80, 127, 167, 0.14);
+
+        transform: scale(1.1);
+    }
+
+}
+
+.skill-card:focus-visible {
+    outline: 2px solid #507FA7;
+    outline-offset: 4px;
+}
+
+.skill-card:focus-visible .skill-visual::before {
+    opacity: 1;
+}
+
+
+/* ========================================
+   EMPTY SEARCH STATE
+   ======================================== */
+
+.explore-empty {
+    padding-block: clamp(60px, 8vw, 100px);
+
+    text-align: center;
+}
+
+.explore-empty svg {
+    width: 62px;
+    height: 62px;
+
+    margin-inline: auto;
+    margin-bottom: 20px;
+
+    color: #6587A5;
+}
+
+.explore-empty h2 {
+    margin: 0;
+
+    font-size: 1.45rem;
+    font-weight: 600;
+
+    letter-spacing: -0.025em;
+
+    color: var(--explore-navy);
+}
+
+.explore-empty p {
+    margin-top: 10px;
+
+    color: var(--explore-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+    .explore-empty:not([hidden]) {
+        animation:
+            explore-empty-appear
+            0.35s
+            var(--explore-easing)
+            both;
+    }
+
+}
+
+@keyframes explore-empty-appear {
+
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+
+/* ========================================
+   TABLET
+   ======================================== */
+
+@media (max-width: 960px) {
+
+    .explore-grid {
+        grid-template-columns: repeat(
+            2,
+            minmax(0, 1fr)
+        );
+    }
+
+    .explore-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+
+        gap: 16px;
+    }
+
+    .explore-search {
+        width: 100%;
+    }
+
+    .skill-card {
+        min-height: 250px;
+    }
+
+    .skill-card-header {
+        min-height: 68px;
+    }
+
+}
+
+
+/* ========================================
+   MOBILE
+   ======================================== */
+
+@media (max-width: 600px) {
+
+    .explore-page {
+        padding-top: 40px;
+        padding-bottom: 64px;
+    }
+
+    .explore-heading {
+        margin-bottom: 28px;
+    }
+
+    .explore-grid {
+        grid-template-columns: 1fr;
+
+        gap: 16px;
+    }
+
+    .explore-filters {
+        gap: 4px;
+    }
+
+    .explore-filter {
+        min-height: 44px;
+        padding-inline: 12px;
+
+        font-size: 0.875rem;
+    }
+
+    .explore-search input {
+        font-size: 1rem;
+    }
+
+    .explore-results {
+        margin-bottom: 8px;
+    }
+
+    .explore-reset {
+        min-height: 44px;
+    }
+
+    .skill-card {
+        min-height: 230px;
+        padding: 22px;
+    }
+
+    .skill-card-header {
+        margin-bottom: 14px;
+    }
+
+    .skill-visual {
+        width: 100px;
+    }
+
+    .skill-card-footer {
+        margin-top: 20px;
+    }
+
+}
+
+@media (max-width: 380px) {
+
+    .skill-visual {
+        width: 80px;
+    }
+
+    .skill-category {
+        font-size: 0.75rem;
+    }
+
+    .skill-card-header {
+        gap: 8px;
+    }
+
+}
+
+
+/* ========================================
+   REDUCED MOTION
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .explore-filter,
+    .explore-search,
+    .explore-search svg,
+    .explore-reset,
+    .explore-reset svg,
+    .skill-card-expand,
+    .skill-category,
+    .skill-visual::before,
+    .skill-card-content h2 {
+        transition: none;
+    }
+
+    .explore-filter:hover,
+    .explore-filter:active,
+    .explore-search:focus-within svg,
+    .explore-reset:hover svg,
+    .skill-card:hover .skill-card-expand {
+        transform: none;
+    }
+
+}
