@@ -12,7 +12,10 @@
 /* Global ambient canvas */
 
 html {
+    scroll-padding-top: 84px;
     background-color: #EFEEE6;
+
+    scroll-behavior: auto;
 }
 
 body {
@@ -260,12 +263,5 @@ body {
     .button-arrow {
         transition: none;
     }
-}
-
-html {
-    scroll-padding-top: 84px;
-    background-color: #EFEEE6;
-
-    scroll-behavior: auto;
 }
 

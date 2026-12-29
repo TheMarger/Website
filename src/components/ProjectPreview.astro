@@ -6,11 +6,20 @@ interface Props {
 }
 
 const { preview } = Astro.props;
+
+// Generate the placeholder waveform at build time, without client JavaScript.
+const waveformPath = preview.type === "waveform"
+    ? Array.from({ length: 301 }, (_, i) => {
+        const x = 10 + i;
+        const y = 80 - 44 * Math.sin((i / 300) * Math.PI * 6);
+        return `${i === 0 ? "M" : "L"} ${x} ${y.toFixed(2)}`;
+    }).join(" ")
+    : "";
 ---
 
 {preview.type === "website" && (
 
-    <svg viewBox="0 0 360 220" class="project-diagram">
+    <svg viewBox="0 0 360 220" class="project-diagram" aria-hidden="true">
 
         <rect
             x="20" y="20"
@@ -65,68 +74,50 @@ const { preview } = Astro.props;
 
 {preview.type === "waveform" && (
 
-    <div data-waveform-demo>
+    <svg viewBox="0 0 320 160" class="project-diagram" aria-hidden="true">
 
-        <svg viewBox="0 0 320 160" class="project-diagram">
+        <rect
+            width="320"
+            height="160"
+            rx="8"
+            fill="#23364D"
+        />
 
-            <rect
-                width="320"
-                height="160"
-                rx="8"
-                fill="#23364D"
-            />
-
-            {Array.from({ length: 12 }, (_, i) => (
-                <line
-                    x1={16 + i * 26}
-                    y1="0"
-                    x2={16 + i * 26}
-                    y2="160"
-                    stroke="#719CB8"
-                    opacity="0.2"
-                />
-            ))}
-
+        {Array.from({ length: 12 }, (_, i) => (
             <line
-                x1="0"
-                y1="80"
-                x2="320"
-                y2="80"
+                x1={16 + i * 26}
+                y1="0"
+                x2={16 + i * 26}
+                y2="160"
                 stroke="#719CB8"
-                opacity="0.6"
+                opacity="0.2"
             />
+        ))}
 
-            <path
-                data-waveform-path
-                fill="none"
-                stroke="#91C9EC"
-                stroke-width="2.5"
-                stroke-linejoin="round"
-            />
+        <line
+            x1="0"
+            y1="80"
+            x2="320"
+            y2="80"
+            stroke="#719CB8"
+            opacity="0.6"
+        />
 
-        </svg>
+        <path
+            d={waveformPath}
+            fill="none"
+            stroke="#91C9EC"
+            stroke-width="2.5"
+            stroke-linejoin="round"
+        />
 
-        <div class="project-demo-controls">
-
-            {["sine", "triangle", "square"].map((wave, index) => (
-                <button
-                    type="button"
-                    data-waveform={wave}
-                    aria-pressed={index === 0 ? "true" : "false"}
-                >
-                    {wave}
-                </button>
-            ))}
-
-        </div>
-
-    </div>
+    </svg>
 
 )}
 
 {preview.type === "maze" && (
 
-    <svg viewBox="0 0 320 170" class="project-diagram">
+    <svg viewBox="0 0 320 170" class="project-diagram" aria-hidden="true">
 
         <rect
             x="8"
@@ -183,65 +174,3 @@ const { preview } = Astro.props;
     />
 
 )}
-
-<script>
-    document.querySelectorAll("[data-waveform-demo]").forEach(demo => {
-
-        const path = demo.querySelector<SVGPathElement>(
-            "[data-waveform-path]"
-        );
-
-        const buttons = demo.querySelectorAll<HTMLButtonElement>(
-            "[data-waveform]"
-        );
-
-        if (!path) return;
-
-        function drawWaveform(type: string) {
-
-            const points = Array.from({ length: 301 }, (_, i) => {
-
-                const x = 10 + i;
-                const t = (i / 300) * Math.PI * 6;
-
-                let signal = Math.sin(t);
-
-                if (type === "triangle") {
-                    signal = (2 / Math.PI) * Math.asin(Math.sin(t));
-                }
-
-                if (type === "square") {
-                    signal = Math.sin(t) >= 0 ? 1 : -1;
-                }
-
-                const y = 80 - signal * 44;
-
-                return `${i === 0 ? "M" : "L"} ${x} ${y}`;
-
-            });
-
-            path?.setAttribute("d", points.join(" "));
-
-        }
-
-        drawWaveform("sine");
-
-        buttons.forEach(button => {
-
-            button.addEventListener("click", () => {
-
-                buttons.forEach(item => {
-                    item.setAttribute(
-                        "aria-pressed",
-                        String(item === button)
-                    );
-                });
-
-                drawWaveform(button.dataset.waveform ?? "sine");
-
-            });
-
-        });
-
-    });
-</script>

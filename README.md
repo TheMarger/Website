@@ -1,65 +1,75 @@
-# Astro Starter Kit: Minimal
+# Rafay Salman — Living Engineering Portfolio
+
+A personal portfolio documenting my Electrical Engineering education at the
+University of Toronto, technical projects and the connections between them.
+The site uses Astro, TypeScript, Tailwind CSS and custom SVG and canvas
+illustrations.
+
+## Development
+
+Install the version of Node.js specified by the project and lockfile
+requirements, then run these commands from the repository root.
 
 ```sh
-npm create astro@latest -- --template minimal
+npm ci --include=optional
+npm run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+To test the production output locally:
 
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+```sh
+npm run build
+npm run preview
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+Astro writes the deployable static website to `dist/`. Dependencies and build
+output are not committed to Git.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## Updating the portfolio
 
-Any static assets, like images, can be placed in the `public/` directory.
+| Content | File or directory |
+| --- | --- |
+| Current academic year and semester | `src/data/courses.ts` — `featuredTerm` |
+| Course information | `src/data/courses.ts` |
+| Course notes | `src/content/courses/<course-code>/<topic>.md` |
+| Projects and project previews | `src/data/projects.ts` |
+| Project documentation | `src/content/projects/<project-slug>.md` |
+| Skills and evidence links | `src/data/skills.ts` |
+| Personal biography and portrait | `src/components/About.astro` |
+| Professional contact links | `src/components/Footer.astro` |
+| Résumé PDF | `public/documents/resume.pdf` |
+| Static project images | `public/images/projects/` |
 
-## 🧞 Commands
+Course notes use Markdown frontmatter with a title, course code and order.
+An optional file named `overview.md` supplies the course's overview page.
+Project notes can set `showContents: true` to display a sidebar generated
+from level-two headings. Markdown supports equations through KaTeX and
+fenced code blocks.
 
-All commands are run from the root of the project, from a terminal:
+Keep course codes and project slugs consistent with the data files so that
+the Explore page can resolve references.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+## Deployment
 
-## 👀 Want to learn more?
+The current source uses root-relative navigation paths. Deploy it at the
+root of a site. Configure the routes and base path first if the hosting
+provider serves the site from a subdirectory.
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Before publishing, verify the résumé, biography, contact URLs, project
+images and documentation. Run the production build and preview the
+output, then ensure the GitHub build check passes.
 
+## Windows development notes
 
-## Windows Development Notes
-
-On Windows, Smart App Control may prevent the native Astro
-compiler from loading.
-
-If this occurs with Astro compiler-binding version 0.6.0,
+Windows Application Control may prevent the native Astro compiler from
+loading. If this occurs specifically with compiler-binding version 0.6.0,
 the WebAssembly fallback can be installed temporarily:
 
 ```sh
 npm install --no-save --force @astrojs/compiler-binding-wasm32-wasi@0.6.0
-```
-
-Verify the production build:
-
-```sh
 npm run build
 ```
 
-This workaround may need to be repeated after a clean
-dependency installation. Keep Windows security enabled.
+Confirm the installed compiler version before using this workaround.
+The workaround may need to be repeated after a clean dependency
+installation. Keep Windows security enabled.

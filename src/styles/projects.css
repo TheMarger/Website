@@ -42,6 +42,11 @@
 
 .projects-page-heading {
     margin-bottom: 38px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+
+    gap: 24px;
 }
 
 .projects-page-heading h1 {
@@ -70,6 +75,8 @@
 
     gap: 24px;
     align-items: stretch;
+    position: relative;
+    isolation: isolate;
 }
 
 .project-module {
@@ -82,6 +89,12 @@
     padding: 12px;
 
     border-radius: 14px;
+    border-top-color: rgba(255, 255, 255, 0.95);
+
+    box-shadow:
+        0 4px 12px rgba(35, 54, 77, 0.06),
+        0 12px 28px rgba(35, 54, 77, 0.035),
+        inset 0 1px 2px rgba(255, 255, 255, 0.95);
 }
 
 /* Project media */
@@ -103,6 +116,12 @@
         #DCE6EB,
         #B7CAD6
     );
+    box-shadow:
+        inset 0 1px 3px rgba(35, 54, 77, 0.08);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+
+    min-height: 0;
 }
 
 .project-module-media .project-diagram {
@@ -114,19 +133,14 @@
     object-fit: contain;
 }
 
-.project-module-media [data-waveform-demo] {
-    width: 100%;
-}
-
-.project-module-media .project-demo-controls {
-    display: none;
-}
-
 .project-module-media .project-image {
+    display: block;
+
     width: 100%;
     height: 100%;
 
     object-fit: cover;
+    object-position: center;
 }
 
 /* Project content */
@@ -192,6 +206,7 @@
 
     color: #47677F;
     font-size: 12px;
+    max-width: 100%;
 }
 
 /* Project navigation */
@@ -218,11 +233,6 @@
     color: var(--projects-navy);
 }
 
-.project-module-pending {
-    font-size: 13px;
-    color: var(--projects-muted);
-}
-
 @media (max-width: 950px) {
     .projects-library {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -245,14 +255,6 @@
 }
 
 /* Search and heading */
-
-.projects-page-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-
-    gap: 24px;
-}
 
 .projects-search {
     display: flex;
@@ -413,6 +415,10 @@
 .project-module-shell {
     display: flex;
     min-width: 0;
+    position: relative;
+    z-index: 1;
+
+    --project-terminal-offset: 28px;
 }
 
 .project-module-shell .project-module {
@@ -469,11 +475,6 @@
 /* ========================================
    PROJECT CIRCUIT SYSTEM
    ======================================== */
-
-.projects-library {
-    position: relative;
-    isolation: isolate;
-}
 
 .projects-circuit {
     position: absolute;
@@ -539,13 +540,6 @@
 
 /* Project connection terminals */
 
-.project-module-shell {
-    position: relative;
-    z-index: 1;
-
-    --project-terminal-offset: 28px;
-}
-
 .project-module-shell::before {
     content: "";
 
@@ -595,24 +589,6 @@
     transition: none;
 }
 
-/* Refined glass depth */
-
-.project-module {
-    border-top-color: rgba(255, 255, 255, 0.95);
-
-    box-shadow:
-        0 4px 12px rgba(35, 54, 77, 0.06),
-        0 12px 28px rgba(35, 54, 77, 0.035),
-        inset 0 1px 2px rgba(255, 255, 255, 0.95);
-}
-
-/* Recessed project photo */
-
-.project-module-media {
-    box-shadow:
-        inset 0 1px 3px rgba(35, 54, 77, 0.08);
-}
-
 /* Subtle interaction feedback */
 
 .project-module:focus-within {
@@ -655,29 +631,6 @@
 .project-module-summary,
 .project-module-skills li {
     overflow-wrap: anywhere;
-}
-
-.project-module-skills li {
-    max-width: 100%;
-}
-
-/* Consistent project media proportions */
-
-.project-module-media {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-
-    min-height: 0;
-}
-
-.project-module-media .project-image {
-    display: block;
-
-    width: 100%;
-    height: 100%;
-
-    object-fit: cover;
-    object-position: center;
 }
 
 /* Accessible project navigation */

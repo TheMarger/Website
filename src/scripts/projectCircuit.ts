@@ -63,7 +63,7 @@ export function mountProjectCircuit(gallery: HTMLElement) {
         highlightPath.setAttribute("d", route);
         signalPath.setAttribute("d", route);
 
-        if (!animate || motion.matches) return;
+        if (!animate || motion.matches || typeof signalPath.animate !== "function") return;
 
         signalAnimation = signalPath.animate(
             [
@@ -300,6 +300,14 @@ export function mountProjectCircuit(gallery: HTMLElement) {
         subtree: true,
         attributes: true,
         attributeFilter: ["hidden"]
+    });
+
+    motion.addEventListener("change", event => {
+        if (event.matches) {
+            window.clearTimeout(revealTimer);
+            delete gallery.dataset.circuitReflow;
+            illuminate(false);
+        }
     });
 
     drawCircuit();

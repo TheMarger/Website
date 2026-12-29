@@ -52,14 +52,15 @@ export function mountResumeViewer(root: HTMLElement) {
         }
     };
 
-    const render = async () => {
-        if (!pdf) return;
+    const render = async (current: number) => {
+        const documentPdf = pdf;
+        if (!documentPdf) return;
 
-        const current = ++revision;
-        task?.cancel();
+        const requestedPage = pageNumber;
+        const requestedZoom = zoom;
 
         try {
-            const page = await pdf.getPage(pageNumber);
+            const page = await documentPdf.getPage(requestedPage);
             if (current !== revision) return;
 
             const style = getComputedStyle(viewport);
@@ -69,7 +70,7 @@ export function mountResumeViewer(root: HTMLElement) {
 
             const natural = page.getViewport({ scale: 1 });
             const limit = document.fullscreenElement === reader ? 950 : 720;
-            const width = Math.min(Math.max(available, 1), limit) * zoom;
+            const width = Math.min(Math.max(available, 1), limit) * requestedZoom;
             const view = page.getViewport({ scale: width / natural.width });
 
             const density = Math.min(
@@ -84,7 +85,7 @@ export function mountResumeViewer(root: HTMLElement) {
             canvas.style.width = `${view.width}px`;
             canvas.style.height = `${view.height}px`;
             canvas.setAttribute("role", "img");
-            canvas.setAttribute("aria-label", `Résumé page ${pageNumber} of ${pdf.numPages}`);
+            canvas.setAttribute("aria-label", `Résumé page ${requestedPage} of ${documentPdf.numPages}`);
 
             const activeTask = page.render({
                 canvas,
@@ -97,6 +98,7 @@ export function mountResumeViewer(root: HTMLElement) {
 
             if (current !== revision) return;
 
+            task = null;
             paper.replaceChildren(canvas);
             status.hidden = true;
             toolbar.hidden = false;
@@ -105,17 +107,31 @@ export function mountResumeViewer(root: HTMLElement) {
         } catch (error) {
             if (current !== revision) return;
 
+            task = null;
+            paper.replaceChildren();
             status.hidden = false;
             status.textContent = "The preview could not be displayed. Open or download the PDF above.";
             console.error("Résumé preview:", error);
+        } finally {
+            if (current === revision) {
+                viewport.removeAttribute("aria-busy");
+            }
         }
     };
 
     const scheduleRender = () => {
+        if (!pdf) return;
+
+        // Invalidate stale work immediately, even while a frame is queued.
+        revision++;
+        task?.cancel();
+        task = null;
+        viewport.setAttribute("aria-busy", "true");
+
         if (frame) return;
         frame = requestAnimationFrame(() => {
             frame = 0;
-            void render();
+            void render(revision);
         });
     };
 
@@ -178,6 +194,8 @@ export function mountResumeViewer(root: HTMLElement) {
 
     observer.observe(viewport);
 
+    viewport.setAttribute("aria-busy", "true");
+
     getDocument({ url: source, useWasm: false }).promise
         .then(document => {
             pdf = document;
@@ -185,6 +203,7 @@ export function mountResumeViewer(root: HTMLElement) {
             scheduleRender();
         })
         .catch(error => {
+            viewport.removeAttribute("aria-busy");
             status.textContent = "Unable to load the résumé. Open or download the PDF above.";
             console.error("Résumé PDF:", error);
         });

@@ -76,7 +76,13 @@ export function mountSkillOverview(
 
     function cancelAnimations(): void {
 
-        panelAnimation?.cancel();
+        // Detach handlers before cancelling; intentional interruptions must
+        // not recursively finish a close or dismiss a newly opened dialog.
+        if (panelAnimation) {
+            panelAnimation.onfinish = null;
+            panelAnimation.oncancel = null;
+            panelAnimation.cancel();
+        }
         contentAnimation?.cancel();
 
         panelAnimation = null;
@@ -463,6 +469,7 @@ export function mountSkillOverview(
         );
 
         panelAnimation.onfinish = finishClose;
+        panelAnimation.oncancel = finishClose;
 
     }
 

@@ -1,6 +1,7 @@
 ---
 import {
     academicYears,
+    featuredTerm,
     getCoursesByYear
 } from "../data/courses";
 
@@ -56,6 +57,7 @@ const boards = academicYears.map(year => {
         <section
             class="bus-bank"
             data-bus-year={board.year}
+            hidden={board.year !== featuredTerm.year}
             aria-label={board.label}
         >
 

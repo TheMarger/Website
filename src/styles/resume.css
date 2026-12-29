@@ -59,8 +59,9 @@
     border-radius: 12px;
     overflow: hidden;
     background: #E0E8EC;
+    position: relative;
     box-shadow:
-        0 10px 32px #23364D0A,
+        0 6px 28px rgba(35, 54, 77, 0.07),
         inset 0 1px 1px #FFFFFF;
 }
 
@@ -71,8 +72,12 @@
     justify-content: space-between;
     gap: 12px;
     padding: 12px 16px;
-    background: #F1F5F6;
     border-bottom: 1px solid #C6D3DA;
+    background: linear-gradient(
+        135deg,
+        #F4F7F7,
+        #E9EFF2
+    );
 }
 
 .resume-file-name {
@@ -259,22 +264,6 @@
     to {
         stroke-dashoffset: 0;
     }
-}
-
-/* Refined frosted edges */
-.resume-reader {
-    position: relative;
-    box-shadow:
-        0 6px 28px rgba(35, 54, 77, 0.07),
-        inset 0 1px 1px #FFFFFF;
-}
-
-.resume-toolbar {
-    background: linear-gradient(
-        135deg,
-        #F4F7F7,
-        #E9EFF2
-    );
 }
 
 /* Keep the PDF unobstructed on narrow screens. */

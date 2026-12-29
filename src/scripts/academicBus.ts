@@ -548,7 +548,7 @@ export function mountAcademicBus(
 
         cancelEntrance();
 
-        if (motion.matches) return;
+        if (motion.matches || typeof bus.animate !== "function") return;
 
         const banks = bus.querySelectorAll<HTMLElement>(
             "[data-bus-year]:not([hidden])"
@@ -816,6 +816,16 @@ export function mountAcademicBus(
         ]
 
     });
+
+    // Honour changes to the system motion preference immediately.
+    motion.addEventListener("change", event => {
+        if (event.matches) {
+            const destination = target;
+            stopAnimation();
+            cancelEntrance();
+            moveTo(destination);
+        }
+    }, { signal });
 
     // ====================================
     // INITIALIZATION

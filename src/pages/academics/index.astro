@@ -11,7 +11,7 @@ import AcademicCourseCard from "../../components/AcademicCourseCard.astro";
 import "../../styles/academics.css";
 ---
 
-<BaseLayout title="Academics | Rafay Salman">
+<BaseLayout title="Academics | Rafay Salman" description="Explore my Electrical Engineering coursework at the University of Toronto.">
 
     <div
         class="academics-page"
@@ -170,6 +170,7 @@ import "../../styles/academics.css";
                     <div
                         class="academic-year"
                         data-atlas-year={year.year}
+                        hidden={year.year !== featuredTerm.year}
                     >
 
                         <h2 style={{ color: year.color }}>
@@ -220,6 +221,11 @@ import "../../styles/academics.css";
 
         resizeWorkspace();
         window.addEventListener("resize", resizeWorkspace);
+        const navbar = document.querySelector<HTMLElement>(".site-navbar");
+        if (navbar) {
+            const navbarObserver = new ResizeObserver(resizeWorkspace);
+            navbarObserver.observe(navbar);
+        }
 
         const bus = explorer.querySelector<HTMLElement>("[data-bus]");
         const banks = explorer.querySelectorAll<HTMLElement>("[data-bus-year]");
@@ -289,7 +295,7 @@ import "../../styles/academics.css";
             button.addEventListener("click", () => {
                 const view = button.dataset.academicView;
 
-                if (view) setView(view);
+                if (view && view !== explorer.dataset.activeView) setView(view);
             });
 
         });
@@ -324,7 +330,7 @@ import "../../styles/academics.css";
             button.addEventListener("click", () => {
                 const year = button.dataset.academicYear;
 
-                if (year) setYear(year);
+                if (year && year !== explorer.dataset.activeYear) setYear(year);
             });
 
         });

@@ -66,21 +66,16 @@
     min-height: clamp(560px, 76svh, 780px);
 
     padding-block: clamp(48px, 6vw, 88px);
-}
-
-/* ========================================
-   ARCHITECTURAL SECTION MATERIALS
-   ======================================== */
-
-/* Hero — warm architectural ivory */
-
-.home-hero {
     background: linear-gradient(
         120deg,
         rgba(246, 243, 234, 0.88),
         rgba(226, 234, 238, 0.55)
     );
 }
+
+/* ========================================
+   ARCHITECTURAL SECTION MATERIALS
+   ======================================== */
 
 
 /* About — frosted concrete and silver mist */
@@ -974,46 +969,10 @@
 }
 
 
-/* Simulation controls */
-
-.project-demo-controls {
-    display: flex;
-    flex-wrap: wrap;
-
-    gap: 8px;
-    margin-top: 14px;
-}
-
-.project-demo-controls button {
-    padding: 8px 16px;
-
-    border: 1px solid #BEBFBE;
-    border-radius: 5px;
-
-    color: #23364D;
-    cursor: pointer;
-    text-transform: capitalize;
-
-    transition:
-        background-color 0.25s ease,
-        color 0.25s ease;
-}
-
-.project-demo-controls button:hover {
-    background: #DCE6EA;
-}
-
-.project-demo-controls button[aria-pressed="true"] {
-    background: #23364D;
-    color: #EFEEE6;
-}
-
-.project-selector:focus-visible,
-.project-demo-controls button:focus-visible {
+.project-selector:focus-visible {
     outline: 2px solid #39779F;
     outline-offset: 4px;
 }
-
 
 /* Mobile layout */
 
@@ -1035,8 +994,7 @@
 
 @media (prefers-reduced-motion: reduce) {
 
-    .project-selector,
-    .project-demo-controls button {
+    .project-selector {
         transition: none;
         transform: none;
     }
