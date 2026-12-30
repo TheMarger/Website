@@ -2,9 +2,18 @@
 const year = new Date().getFullYear();
 
 const links = [
-    { label: "GitHub", href: "" },
-    { label: "LinkedIn", href: "" },
-    { label: "Email", href: "" }
+    {
+        label: "GitHub",
+        href: "https://github.com/TheMarger"
+    },
+    {
+        label: "LinkedIn",
+        href: "https://www.linkedin.com/in/rafay-salman-782658197/"
+    },
+    {
+        label: "Email",
+        href: "mailto:rafay.salman@mail.utoronto.ca"
+    }
 ];
 ---
 
@@ -23,11 +32,16 @@ const links = [
 
             {links.map(link => (
                 <a
-                    href={link.href || undefined}
+                    href={link.href}
                     class="footer-social"
                     aria-label={link.label}
-                    aria-disabled={!link.href}
-                    title={link.href ? link.label : `${link.label} — coming soon`}
+                    title={
+                        link.label === "Email"
+                            ? "rafay.salman@mail.utoronto.ca"
+                            : link.label
+                    }
+                    target={link.label !== "Email" ? "_blank" : undefined}
+                    rel={link.label !== "Email" ? "noopener noreferrer" : undefined}
                 >
                     <svg
                         viewBox="0 0 24 24"
@@ -87,18 +101,37 @@ const links = [
         <!-- Return to top -->
         <a href="#top" class="footer-back-to-top">
             <span>Back to top</span>
-            <span class="footer-arrow" aria-hidden="true">↑</span>
+            <span class="footer-arrow" aria-hidden="true">
+
+                <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path d="M12 19V5" />
+                    <path d="M6 11L12 5L18 11" />
+                </svg>
+
+            </span>
         </a>
 
     </div>
 </footer>
 
 <style>
+
+    /* Footer canvas */
+
     .site-footer {
+        position: relative;
+
         box-sizing: border-box;
         width: 100%;
-
-        padding-block: 16px;
 
         padding-inline: max(
             clamp(28px, 8vw, 112px),
@@ -106,19 +139,15 @@ const links = [
         );
 
         background: linear-gradient(
-            115deg,
-            rgba(213, 224, 232, 0.90),
-            rgba(189, 205, 218, 0.85)
+            110deg,
+            #223448,
+            #2D4359
         );
 
-        backdrop-filter: blur(16px);
-
-        border-top: 1px solid rgba(35, 54, 77, 0.15);
-
-        color: #23364D;
+        color: #DCE5EE;
     }
 
-    /* Three permanently aligned zones */
+    /* Layout */
 
     .footer-inner {
         display: grid;
@@ -129,10 +158,11 @@ const links = [
             minmax(0, 1fr);
 
         align-items: center;
-        gap: 24px;
+        gap: 16px;
 
         width: 100%;
         max-width: 1160px;
+        min-height: 72px;
 
         margin-inline: auto;
     }
@@ -142,34 +172,41 @@ const links = [
     .footer-identity {
         display: flex;
         align-items: center;
-        gap: 16px;
+        gap: 17px;
     }
 
     .footer-brand {
-        font-size: 22px;
-        font-weight: 800;
-        letter-spacing: -0.06em;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 29px;
+        font-weight: 400;
+        line-height: 1;
+        letter-spacing: -0.07em;
 
-        transition: color 0.25s ease;
-    }
+        color: #F0F2F2;
+        text-decoration: none;
 
-    .footer-brand:hover {
-        color: #719CB8;
+        transition: color 0.3s ease;
     }
 
     .footer-identity p {
         margin: 0;
+
         font-size: 12px;
-        color: #526477;
+        font-weight: 400;
+
+        color: #B8C7D6;
+
+        white-space: nowrap;
     }
 
-    /* Social icons */
+    /* Professional connections */
 
     .footer-socials {
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 10px;
+
+        gap: 12px;
     }
 
     .footer-social {
@@ -177,97 +214,157 @@ const links = [
         place-items: center;
 
         width: 36px;
-        height: 36px;
+        height: 40px;
 
-        border-radius: 9px;
-        border: 1px solid rgba(35, 54, 77, 0.14);
-
-        background: rgba(255, 255, 255, 0.35);
-
-        color: #344A61;
+        color: #C9D7E5;
+        text-decoration: none;
 
         transition:
-            transform 0.25s ease,
-            background-color 0.25s ease,
-            box-shadow 0.25s ease;
+            color 0.3s ease,
+            transform 0.3s ease;
     }
 
-    .footer-social:hover {
-        transform: translateY(-3px);
+    .footer-social svg {
+        display: block;
 
-        background-color: rgba(255, 255, 255, 0.75);
-
-        box-shadow: 0 4px 14px rgba(35, 54, 77, 0.10);
-    }
-
-    .footer-social[aria-disabled="true"] {
-        cursor: default;
+        width: 18px;
+        height: 18px;
     }
 
     /* Back to top */
 
     .footer-back-to-top {
-        display: flex;
+        display: inline-flex;
         align-items: center;
-        gap: 10px;
-
         justify-self: end;
 
-        font-size: 12px;
+        gap: 10px;
+
+        min-height: 40px;
+
+        font-size: 13px;
+        font-weight: 400;
+
+        color: #C3D1DF;
+        text-decoration: none;
+
         white-space: nowrap;
+
+        transition: color 0.3s ease;
     }
 
     .footer-arrow {
         display: grid;
         place-items: center;
 
-        width: 30px;
-        height: 30px;
-
-        border-radius: 50%;
-        border: 1px solid rgba(35, 54, 77, 0.18);
-
-        transition:
-            transform 0.25s ease,
-            background-color 0.25s ease;
+        transition: transform 0.3s ease;
     }
 
-    .footer-back-to-top:hover .footer-arrow {
-        transform: translateY(-4px);
-        background-color: rgba(255, 255, 255, 0.6);
+    /* Interactions */
+
+    @media (hover: hover) and (pointer: fine) {
+
+        .footer-brand:hover {
+            color: #ADCEEF;
+        }
+
+        .footer-social:hover {
+            color: #FFFFFF;
+
+            transform: translateY(-3px);
+        }
+
+        .footer-back-to-top:hover {
+            color: #FFFFFF;
+        }
+
+        .footer-back-to-top:hover .footer-arrow {
+            transform: translateY(-3px);
+        }
     }
 
-    /* Smaller screens */
+    .site-footer a:focus-visible {
+        outline: 2px solid #B2D9FB;
+        outline-offset: 4px;
+        border-radius: 3px;
+    }
 
-    @media (max-width: 640px) {
-        .footer-inner {
-            grid-template-columns: 1fr auto;
-            gap: 14px;
+    /* Tablet */
+
+    @media (max-width: 700px) {
+
+        .footer-identity {
+            gap: 10px;
+        }
+
+        .footer-identity p {
+            font-size: 11px;
         }
 
         .footer-socials {
-            grid-column: 1 / -1;
-            grid-row: 2;
-        }
-
-        .footer-back-to-top {
-            grid-column: 2;
-            grid-row: 1;
-        }
-
-        .footer-identity {
-            gap: 8px;
-        }
-
-        .footer-back-to-top > span:first-child {
-            display: none;
+            gap: 6px;
         }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        .footer-social,
-        .footer-arrow,
+    /* Mobile */
+
+    @media (max-width: 620px) {
+
+        .footer-inner {
+            min-height: 76px;
+            gap: 8px;
+
+            grid-template-columns: 1fr auto auto;
+        }
+
+        .footer-identity {
+            display: grid;
+            gap: 5px;
+        }
+
         .footer-brand {
+            font-size: 25px;
+        }
+
+        .footer-identity p {
+            font-size: 10px;
+            white-space: normal;
+        }
+
+        .footer-socials {
+            gap: 2px;
+        }
+
+        .footer-social svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        .footer-back-to-top {
+            justify-content: center;
+            width: 36px;
+        }
+
+        .footer-back-to-top > span:first-child {
+            position: absolute;
+
+            width: 1px;
+            height: 1px;
+
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+    }
+
+    /* Accessibility */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .footer-brand,
+        .footer-social,
+        .footer-back-to-top,
+        .footer-arrow {
             transition: none;
         }
 
@@ -276,4 +373,5 @@ const links = [
             transform: none;
         }
     }
+
 </style>

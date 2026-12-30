@@ -173,44 +173,18 @@ const bondConnections = pins.map((pin, index) => {
     };
 });
 
-const layerInfo = [
-    {
-        id: "package",
-        title: "Protective Package",
-        description:
-            "Protects the integrated circuit from physical damage, contamination and environmental exposure."
-    },
-    {
-        id: "die",
-        title: "Silicon Die",
-        description:
-            "The semiconductor chip containing interconnected transistors that form logic, memory and processing circuits."
-    },
-    {
-        id: "leadframe",
-        title: "Leadframe and Bond Wires",
-        description:
-            "Provides mechanical support and electrical connections between the silicon die and the external processor pins."
-    },
-    {
-        id: "pcb",
-        title: "Printed Circuit Board",
-        description:
-            "Supports electronic components and connects them through conductive traces, allowing power and signals to travel throughout the system."
-    }
-];
+
 
 ---
 
-<div class="processor-exhibit"
-    data-layer-info={JSON.stringify(layerInfo)}>
+<div class="processor-exhibit">
 
-    <div class="processor-scene">
+    <div class="processor-scene" role="button" tabindex="0" aria-pressed="false" aria-label="Exploded view of the processor">
         <div class="processor-object">
             <svg
                 viewBox="20 -135 480 470"
                 class="h-auto w-full"
-                role="group"
+                aria-hidden="true"
                 aria-label="Isometric microprocessor illustration"
             >
                 <defs>
@@ -233,7 +207,7 @@ const layerInfo = [
                 </defs>
 
                 <g class="pcb-layer" data-layer="pcb"
-                tabindex="0" aria-label="Printed circuit board">
+                >
 
                     <!-- Front-left board face -->
                     <polygon
@@ -327,7 +301,7 @@ const layerInfo = [
 
             <!-- LEADFRAME LAYER -->
             <g class="leadframe-layer" data-layer="leadframe"
-            tabindex="0" aria-label="Leadframe and bond wires">
+            >
 
                 <!-- Die mounting area -->
                 <polygon
@@ -376,7 +350,7 @@ const layerInfo = [
 
             <!-- SILICON DIE LAYER -->
             <g class="die-layer" data-layer="die"
-            tabindex="0" aria-label="Silicon die">
+            >
 
                 <!-- Silicon die -->
                 <polygon
@@ -474,7 +448,7 @@ const layerInfo = [
 
         </g>
 
-            <g class="package-layer" data-layer="package"  tabindex="0" aria-label="Protective package">
+            <g class="package-layer" data-layer="package"  >
 
                 <!-- Left face -->
                 <polygon
@@ -598,15 +572,6 @@ const layerInfo = [
             </svg>
         </div>
 
-        <div class="layer-content" aria-live="polite" hidden>
-            <h3 class="layer-title">Explore the processor</h3>
-
-            <p class="layer-description">
-                Hover over or select a component to understand
-                its role within the processor.
-            </p>
-        </div>
-
     </div>
 
 </div>
@@ -617,44 +582,6 @@ const layerInfo = [
     .processor-exhibit {
         width: 100%;
         max-width: 560px;
-    }
-
-    .processor-scene:is(.is-hovering, .is-open)
-    [data-layer].is-selected {
-        filter: drop-shadow(0 0 6px rgba(67, 139, 196, 0.5));
-    }
-
-    .layer-content {
-        position: absolute;
-        z-index: 10;
-
-        width: 200px;
-        padding: 10px 13px;
-
-        background: rgba(237, 233, 224, 0.92);
-        backdrop-filter: blur(8px);
-
-        border: 1px solid rgba(35, 54, 77, 0.11);
-        border-radius: 10px;
-
-        box-shadow: 0 3px 12px rgba(23, 40, 61, 0.07);
-    }
-
-    .layer-content[hidden] {
-        display: none;
-    }
-
-    .layer-title {
-        font-size: 13px;
-        font-weight: 600;
-        color: #17283D;
-        margin-bottom: 6px;
-    }
-
-    .layer-description {
-        font-size: 12px;
-        line-height: 1.6;
-        color: #62666B;
     }
 
     .package-layer,
@@ -938,163 +865,48 @@ const layerInfo = [
         motion.addEventListener("change", resetTilt);
     }
 
-    const exhibit = document.querySelector<HTMLElement>(
-        ".processor-exhibit"
-    );
+    if (scene) {
+        const setOpen = (open: boolean) => {
+            scene.classList.toggle("is-open", open);
+            scene.setAttribute("aria-pressed", String(open));
+        };
 
-    if (exhibit) {
-        const scene = exhibit.querySelector<HTMLElement>(
-            ".processor-scene"
-        );
+        const toggle = () => setOpen(!scene.classList.contains("is-open"));
 
-        const tooltip = exhibit.querySelector<HTMLElement>(
-            ".layer-content"
-        );
+        scene.addEventListener("pointerover", event => {
+            if (event.pointerType === "mouse" &&
+                event.target instanceof Element &&
+                event.target.closest("[data-layer]")) setOpen(true);
+        });
 
-        const title = exhibit.querySelector(".layer-title");
-        const description = exhibit.querySelector(".layer-description");
+        scene.addEventListener("pointerleave", event => {
+            if (event.pointerType === "mouse") setOpen(false);
+        });
 
-        const information = JSON.parse(
-            exhibit.dataset.layerInfo ?? "[]"
-        ) as {
-            id: string;
-            title: string;
-            description: string;
-        }[];
-
-        const layers = exhibit.querySelectorAll<SVGGElement>(
-            "[data-layer]"
-        );
-
-        let activeLayer: SVGGElement | null = null;
-
-        function positionTooltip() {
-            if (!scene || !tooltip || !activeLayer) return;
-
-            const sceneRect = scene.getBoundingClientRect();
-            const layerRect = activeLayer.getBoundingClientRect();
-
-            let x = layerRect.right - sceneRect.left + 40; 
-
-            let y =
-                layerRect.top - sceneRect.top +
-                layerRect.height / 2 -
-                tooltip.offsetHeight / 2;
-
-            // Prevent the callout from going outside the browser.
-            const maxX =
-                document.documentElement.clientWidth -
-                sceneRect.left -
-                tooltip.offsetWidth - 12;
-
-            const fitsRight = x <= maxX;
-
-            x = Math.max(0, Math.min(x, maxX));
-
-            if (
-                !fitsRight &&
-                activeLayer.dataset.layer === "pcb" &&
-                layerRect.bottom + 12 + tooltip.offsetHeight <= window.innerHeight
-            ) {
-                y = layerRect.bottom - sceneRect.top + 12;
+        scene.addEventListener("click", event => {
+            if (event instanceof PointerEvent && event.pointerType === "mouse") {
+                setOpen(true);
             } else {
-                y = Math.max(
-                    0,
-                    Math.min(y, sceneRect.height - tooltip.offsetHeight)
-                );
-            }
-
-            tooltip.style.left = `${x}px`;
-            tooltip.style.top = `${y}px`;
-        }
-
-        function showTooltip(layer: SVGGElement) {
-            if (!tooltip || !title || !description) return;
-
-            const info = information.find(
-                item => item.id === layer.dataset.layer
-            );
-
-            if (!info) return;
-
-            activeLayer = layer;
-
-            title.textContent = info.title;
-            description.textContent = info.description;
-
-            tooltip.hidden = false;
-
-            layers.forEach(item => {
-                item.classList.toggle("is-selected", item === layer);
-            });
-
-            positionTooltip();
-        }
-
-        function hideTooltip() {
-            if (tooltip) {
-                tooltip.hidden = true;
-            }
-
-            activeLayer = null;
-
-            layers.forEach(layer => {
-                layer.classList.remove("is-selected");
-            });
-        }
-
-        layers.forEach(layer => {
-            layer.addEventListener("pointerenter", (event) => {
-                if (event.pointerType === "touch") return;
-
-                scene?.classList.add("is-hovering");
-
-                showTooltip(layer);
-            });
-
-            layer.addEventListener("pointerup", (event) => {
-                if (event.pointerType === "touch") {
-                    scene?.classList.add("is-open");
-                    showTooltip(layer);
-                }
-            });
-
-            layer.addEventListener("focus", () => {
-                scene?.classList.add("is-open");
-                showTooltip(layer);
-            });
-
-            layer.addEventListener("transitionend", positionTooltip);
-        });
-
-        scene?.addEventListener("pointerleave", () => {
-            scene.classList.remove("is-hovering");
-
-            if (!scene.classList.contains("is-open")) {
-                hideTooltip();
+                toggle();
             }
         });
 
-        scene?.addEventListener("focusout", (event) => {
-            if (!scene.contains(event.relatedTarget as Node)) {
-                scene.classList.remove("is-open");
-                hideTooltip();
+        scene.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                if (!event.repeat) toggle();
             }
         });
 
-        document.addEventListener("pointerdown", (event) => {
-            if (!exhibit.contains(event.target as Node)) {
-                scene?.classList.remove("is-open");
-                hideTooltip();
-            }
+        scene.addEventListener("blur", () => setOpen(false));
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape") setOpen(false);
         });
-
-        document.addEventListener("keydown", (event) => {
-            if (event.key === "Escape") {
-                scene?.classList.remove("is-open");
-                hideTooltip();
+        document.addEventListener("pointerdown", event => {
+            if (event.target instanceof Node && !scene.contains(event.target)) {
+                setOpen(false);
             }
         });
     }
-
 </script>
+

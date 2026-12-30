@@ -1,32 +1,30 @@
 ---
-const portrait = "";
+const portrait: string = "";
 ---
 
 <section id="about" class="home-section home-about">
 
     <div class="home-inner home-split">
 
-        <!-- Biography -->
-        <div>
+        <!-- Personal introduction -->
+        <div class="about-content">
 
-            <h2 class="mb-8 text-4xl font-bold tracking-tight text-navy">
-                About me.
-            </h2>
+            <h2>About me.</h2>
 
-            <div class="max-w-2xl space-y-6 text-lg leading-relaxed text-slate-gray">
+            <div class="about-writing">
 
                 <p>
-                    I'm a first-year Electrical Engineering student at
-                    the University of Toronto, interested in understanding
-                    how technology works from its fundamental principles
-                    to its practical applications.
+                    I'm a first-year Electrical Engineering student at the
+                    University of Toronto, interested in semiconductors,
+                    embedded systems and computer architecture.
                 </p>
 
                 <p>
-                    My interests lie in semiconductors, embedded systems
-                    and computer architecture. I enjoy exploring the
-                    connection between theoretical concepts and the
-                    process of designing, building and testing real systems.
+                    I enjoy understanding how things work from the
+                    ground up. Whether it's how a transistor switches or
+                    how a processor executes an instruction, I'm drawn
+                    to the connection between fundamental principles
+                    and real engineering systems.
                 </p>
 
                 <p>
@@ -39,25 +37,300 @@ const portrait = "";
         </div>
 
         <!-- Personal portrait -->
-        <div class="home-portrait">
+        <div class="about-portrait">
 
-            {portrait ? (
-                <img
-                    src={portrait}
-                    alt="Rafay Salman"
-                    loading="lazy"
-                />
-            ) : (
-                <span
-                    class="text-5xl font-bold text-navy"
-                    aria-hidden="true"
-                >
-                    RS.
-                </span>
-            )}
+            <div class="portrait-frame">
+
+                {portrait ? (
+                    <img
+                        src={portrait}
+                        alt="Rafay Salman"
+                        width="600"
+                        height="600"
+                        loading="lazy"
+                        decoding="async"
+                    />
+                ) : (
+                    <span aria-hidden="true">
+                        RS.
+                    </span>
+                )}
+
+            </div>
 
         </div>
 
     </div>
 
 </section>
+
+<style>
+
+    /* ========================================
+       ABOUT — PORCELAIN PAPER
+       ======================================== */
+
+    .home-section.home-about {
+        position: relative;
+
+        padding-block: clamp(72px, 8vw, 120px);
+
+        background:
+            radial-gradient(
+                ellipse at 85% 50%,
+                rgba(201, 216, 225, 0.32),
+                transparent 48%
+            ),
+            linear-gradient(
+                120deg,
+                #FAF9F5,
+                #F4F4F1
+            );
+
+        border-top: 1px solid rgba(35, 54, 77, 0.08);
+
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+
+    /* Subtle paper grain */
+
+    .home-about::after {
+        content: "";
+
+        position: absolute;
+        inset: 0;
+
+        pointer-events: none;
+
+        opacity: 0.055;
+        mix-blend-mode: multiply;
+
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23f)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+    }
+
+
+    /* ========================================
+       LAYOUT
+       ======================================== */
+
+    .home-about .home-split {
+        grid-template-columns:
+            minmax(0, 1.25fr)
+            minmax(0, 0.75fr);
+
+        gap: clamp(48px, 8vw, 120px);
+
+        align-items: center;
+    }
+
+    .about-content {
+        min-width: 0;
+    }
+
+
+    /* ========================================
+       EDITORIAL TYPOGRAPHY
+       ======================================== */
+
+    .about-content h2 {
+        margin: 0 0 30px;
+
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(42px, 4.4vw, 66px);
+        font-weight: 400;
+
+        line-height: 1.05;
+        letter-spacing: -0.053em;
+
+        color: #1C334A;
+    }
+
+    .about-writing {
+        display: grid;
+
+        gap: 22px;
+
+        max-width: 60ch;
+    }
+
+    .about-writing p {
+        margin: 0;
+
+        font-size: clamp(16px, 1.3vw, 19px);
+        font-weight: 400;
+
+        line-height: 1.75;
+        letter-spacing: -0.012em;
+
+        color: #415569;
+
+        text-wrap: pretty;
+    }
+
+
+    /* ========================================
+       PORTRAIT
+       ======================================== */
+
+    .about-portrait {
+        position: relative;
+
+        justify-self: center;
+
+        width: min(100%, 320px);
+
+        aspect-ratio: 1;
+
+        padding: 9px;
+
+        border: 1px solid rgba(100, 135, 158, 0.55);
+        border-radius: 50%;
+
+        transition:
+            border-color 0.45s ease,
+            box-shadow 0.45s ease;
+    }
+
+    .portrait-frame {
+        position: relative;
+
+        display: grid;
+        place-items: center;
+
+        width: 100%;
+        height: 100%;
+
+        overflow: hidden;
+
+        border-radius: 50%;
+
+        background:
+            repeating-linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.14) 0px,
+                rgba(255, 255, 255, 0.14) 1px,
+                transparent 1px,
+                transparent 6px
+            ),
+            linear-gradient(
+                145deg,
+                #E6EEF1,
+                #B7CBD8
+            );
+
+        box-shadow:
+            inset 0 2px 8px rgba(35, 54, 77, 0.06),
+            0 10px 30px rgba(35, 54, 77, 0.06);
+    }
+
+
+    /* Portrait placeholder */
+
+    .portrait-frame span {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(48px, 5vw, 72px);
+
+        font-weight: 400;
+        font-style: italic;
+
+        letter-spacing: -0.06em;
+
+        color: #34516A;
+
+        user-select: none;
+
+        transition: transform 0.6s ease;
+    }
+
+
+    /* Actual portrait */
+
+    .portrait-frame img {
+        display: block;
+
+        width: 100%;
+        height: 100%;
+
+        object-fit: cover;
+        object-position: center;
+
+        transition:
+            transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+
+    /* ========================================
+       HOVER INTERACTIONS
+       ======================================== */
+
+    @media (hover: hover)
+        and (pointer: fine)
+        and (prefers-reduced-motion: no-preference) {
+
+        .about-portrait:hover {
+            border-color: #719CB8;
+
+            box-shadow:
+                0 0 0 5px rgba(113, 156, 184, 0.08),
+                0 12px 36px rgba(35, 54, 77, 0.08);
+        }
+
+        .about-portrait:hover img,
+        .about-portrait:hover span {
+            transform: scale(1.045);
+        }
+    }
+
+
+    /* ========================================
+       RESPONSIVE LAYOUT
+       ======================================== */
+
+    @media (max-width: 800px) {
+
+        .home-section.home-about {
+            padding-block: 64px;
+        }
+
+        .home-about .home-split {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 42px;
+        }
+
+        .about-content h2 {
+            margin-bottom: 24px;
+
+            font-size: clamp(38px, 8vw, 48px);
+        }
+
+        .about-writing {
+            gap: 18px;
+            max-width: none;
+        }
+
+        .about-writing p {
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        .about-portrait {
+            width: min(65%, 230px);
+            padding: 7px;
+        }
+    }
+
+
+    /* Accessibility */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .about-portrait,
+        .portrait-frame img,
+        .portrait-frame span {
+            transition: none;
+        }
+    }
+
+</style>

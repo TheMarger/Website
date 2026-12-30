@@ -228,3 +228,192 @@ const routes = [
 
     });
 </script>
+
+<style>
+
+    /* ========================================
+       PURPOSE — SLATE BLUE WORKSPACE
+       ======================================== */
+
+    .home-section.home-purpose {
+        padding-block: clamp(56px, 6vw, 90px);
+
+        background:
+            radial-gradient(
+                #b6d5e121 0.8px,
+                transparent 1px
+            ) 0 0 / 16px 16px,
+
+            linear-gradient(
+                120deg,
+                #213A50,
+                #344E68
+            );
+    }
+
+
+    /* Editorial heading */
+
+    .home-purpose h2 {
+        margin-bottom: clamp(28px, 4vw, 48px);
+
+        font-family: Georgia, serif;
+        font-size: clamp(42px, 4.4vw, 66px);
+        font-weight: 400;
+
+        line-height: 1.05;
+        letter-spacing: -0.053em;
+
+        color: #FAF9F4;
+    }
+
+
+    /* ========================================
+       INTERACTIVE INPUTS
+       ======================================== */
+
+    .home-purpose .purpose-button {
+        color: #F5F8FB;
+
+        background: #ffffff09;
+        border-color: #ffffff54;
+
+        transition:
+            color 0.25s,
+            background-color 0.25s,
+            border-color 0.25s;
+    }
+
+    .home-purpose .purpose-button:hover {
+        background: #ffffff1a;
+        border-color: #B6D9F1;
+    }
+
+    .home-purpose .purpose-button[aria-pressed="true"] {
+        color: #1D3850;
+
+        background: var(--input-tint);
+        border-color: #DEEFFB;
+    }
+
+    .home-purpose .purpose-button:focus-visible {
+        outline-color: #BCE3FF;
+    }
+
+
+    /* ========================================
+       ELECTRICAL CONNECTIONS
+       ======================================== */
+
+    .home-purpose .purpose-wire {
+        stroke: #8DA8BC;
+    }
+
+    .home-purpose .purpose-signal {
+        stroke: #A7DEFF;
+
+        filter:
+            drop-shadow(0 0 3px #73c6ff70);
+    }
+
+    .home-purpose .purpose-button[aria-pressed="true"]::after,
+    .home-purpose .purpose-panel::before {
+        background: #BCE7FF;
+
+        box-shadow:
+            0 0 10px #79C5FA;
+    }
+
+
+    /* ========================================
+       FROSTED OUTPUT PANEL
+       ======================================== */
+
+    .home-purpose .purpose-panel.glass-surface {
+        background-color: var(--purpose-tint);
+
+        background-image:
+            linear-gradient(
+                135deg,
+                #ffffff73,
+                #ffffff10
+            );
+
+        border-color: #ffffff99;
+
+        box-shadow:
+            inset 0 1px 1px #ffffffbf,
+            0 16px 38px #10233729;
+    }
+
+    .purpose-description h3 {
+        color: #1D354B;
+
+        text-wrap: balance;
+    }
+
+    .purpose-description p {
+        color: #415569;
+
+        font-size: clamp(16px, 1.25vw, 18px);
+        line-height: 1.7;
+    }
+
+    .purpose-description .purpose-outcome {
+        color: #34536D;
+
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+
+    /* ========================================
+       RESPONSIVE LAYOUT
+       ======================================== */
+
+    @media (max-width: 800px) {
+
+        .home-purpose h2 {
+            font-size: clamp(36px, 8vw, 48px);
+        }
+
+        .home-purpose .purpose-controls {
+            display: grid;
+
+            grid-template-columns:
+                1fr 1fr 1.35fr;
+
+            gap: 7px;
+        }
+
+        .home-purpose .purpose-button {
+            min-width: 0;
+            height: 48px;
+
+            padding-inline: 4px;
+
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .home-purpose .purpose-panel {
+            min-height: 0;
+            padding: 24px;
+        }
+
+        .purpose-description h3 {
+            font-size: 24px;
+        }
+    }
+
+
+    /* Accessibility */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .home-purpose .purpose-button {
+            transition: none;
+        }
+    }
+
+</style>

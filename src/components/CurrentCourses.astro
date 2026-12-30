@@ -5,32 +5,41 @@ import { currentCourses as courses } from "../data/courses";
 
 <section id="courses" class="home-section home-courses">
 
-    <div class="home-inner" data-course-lab>
+    <div class="home-inner">
 
         <!-- Section heading -->
+
         <div class="courses-heading">
 
-            <h2 class="text-4xl font-bold tracking-tight text-navy">
-                Current courses.
-            </h2>
+            <h2>Current courses.</h2>
 
-            <a href="/academics" class="courses-all-link">
+            <a href="/academics" class="academics-link">
                 View all academics
-                <span>↗</span>
             </a>
 
         </div>
 
-        <!-- Academic modules -->
+        <!-- Course directory -->
+
         <div class="courses-grid">
 
             {courses.map(course => (
-                <button
-                    type="button"
-                    class="course-tile glass-surface"
-                    data-glass-interactive
-                    data-course-preview={JSON.stringify(course)}
+
+                <a
+                    href={`/academics/${course.code.toLowerCase()}`}
+                    class="course-tile"
+                    aria-label={`Open ${course.code} — ${course.title}`}
                 >
+
+                    <!-- Technical illustration -->
+
+                    <div class="course-art">
+
+                        <CourseIllustration kind={course.kind} />
+
+                    </div>
+
+                    <!-- Course information -->
 
                     <div class="course-information">
 
@@ -42,75 +51,550 @@ import { currentCourses as courses } from "../data/courses";
                             {course.title}
                         </h3>
 
-                        <span class="course-action">
-                            Preview course
-                            <span>↗</span>
-                        </span>
-
                     </div>
 
-                    <CourseIllustration kind={course.kind} />
+                    <!-- Navigation indicator -->
 
-                </button>
+                    <span
+                        class="course-indicator"
+                        aria-hidden="true"
+                    >
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                        >
+                            <path d="M 5 12 H 19" />
+                            <path d="M 12 5 V 19" />
+                        </svg>
+
+                    </span>
+
+                </a>
+
             ))}
 
         </div>
-
-        <!-- Temporary interactive course previews -->
-        <dialog
-            class="course-preview"
-            data-course-dialog
-            aria-labelledby="course-preview-title"
-        >
-
-            <form method="dialog">
-                <button class="course-close" aria-label="Close preview">
-                    ×
-                </button>
-            </form>
-
-            <p class="course-code" data-preview-code></p>
-
-            <h3 id="course-preview-title"></h3>
-
-            <p data-preview-description></p>
-
-            <a class="courses-all-link" data-preview-link>
-                Open course ↗
-            </a>
-
-        </dialog>
 
     </div>
 
 </section>
 
-<script>
-    document.querySelectorAll("[data-course-lab]").forEach(lab => {
+<style>
 
-        const dialog = lab.querySelector<HTMLDialogElement>(
-            "[data-course-dialog]"
+    /* ========================================
+       SECTION CANVAS
+       ======================================== */
+
+    #courses.home-section.home-courses {
+        position: relative;
+
+        padding-block: clamp(88px, 10vw, 150px);
+
+        background:
+            radial-gradient(
+                ellipse at 12% 18%,
+                rgba(255, 255, 255, 0.55),
+                transparent 55%
+            ),
+            radial-gradient(
+                ellipse at 90% 85%,
+                rgba(164, 190, 217, 0.28),
+                transparent 60%
+            ),
+            linear-gradient(
+                135deg,
+                #E4EBF1,
+                #DCE5EE
+            );
+    }
+
+    /* Architectural drafting texture */
+
+    #courses.home-courses::before {
+        content: "";
+
+        position: absolute;
+        inset: 0;
+
+        background-image:
+            linear-gradient(
+                rgba(65, 92, 120, 0.045) 1px,
+                transparent 1px
+            ),
+            linear-gradient(
+                90deg,
+                rgba(65, 92, 120, 0.045) 1px,
+                transparent 1px
+            );
+
+        background-size: 36px 36px;
+
+        mask-image: linear-gradient(
+            to bottom,
+            transparent,
+            black 18%,
+            black 82%,
+            transparent
         );
 
-        if (!dialog) return;
+        pointer-events: none;
+    }
 
-        const code = dialog.querySelector("[data-preview-code]");
-        const title = dialog.querySelector("#course-preview-title");
-        const description = dialog.querySelector("[data-preview-description]");
-        const link = dialog.querySelector<HTMLAnchorElement>("[data-preview-link]");
+    /* ========================================
+       SECTION HEADING
+       ======================================== */
 
-        if (!code || !title || !description || !link) return;
+    .home-courses .courses-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
 
-        lab.querySelectorAll<HTMLButtonElement>("[data-course-preview]")
-            .forEach(button => {
-                button.addEventListener("click", () => {
-                    const course = JSON.parse(button.dataset.coursePreview!);
-                    code.textContent = course.code;
-                    title.textContent = course.title;
-                    description.textContent = course.description;
-                    link.href = `/academics/${course.code.toLowerCase()}`;
-                    dialog.showModal();
-                });
-            });
-    });
-</script>
+        flex-wrap: wrap;
+        gap: 20px;
+
+        margin-bottom: clamp(38px, 5vw, 68px);
+    }
+
+    .courses-heading h2 {
+        margin: 0;
+
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(42px, 4.4vw, 66px);
+        font-weight: 400;
+        line-height: 1.05;
+        letter-spacing: -0.053em;
+
+        color: #1C334A;
+    }
+
+    /* ========================================
+       ACADEMICS LINK
+       ======================================== */
+
+    .academics-link {
+        position: relative;
+
+        display: inline-block;
+        width: fit-content;
+
+        padding-bottom: 3px;
+
+        font-size: 14px;
+        font-weight: 500;
+
+        text-decoration: none;
+        color: #35536F;
+
+        transition: color 0.3s ease;
+    }
+
+    .academics-link::after {
+        content: "";
+
+        position: absolute;
+        bottom: 0;
+        left: 0;
+
+        width: 100%;
+        height: 1px;
+
+        background: currentColor;
+
+        transform: scaleX(0);
+        transform-origin: left;
+
+        transition: transform 0.35s ease;
+    }
+
+    .academics-link:hover {
+        color: #172F48;
+    }
+
+    .academics-link:hover::after {
+        transform: scaleX(1);
+    }
+
+    /* ========================================
+       COURSE GRID
+       ======================================== */
+
+    .home-courses .courses-grid {
+        display: grid;
+
+        grid-template-columns: repeat(
+            2,
+            minmax(0, 1fr)
+        );
+
+        gap: clamp(16px, 2vw, 24px);
+    }
+
+    /* ========================================
+       COURSE CARDS
+       ======================================== */
+
+    .courses-grid .course-tile {
+        position: relative;
+
+        display: grid;
+
+        grid-template-columns:
+            clamp(80px, 10vw, 132px)
+            minmax(0, 1fr)
+            24px;
+
+        align-items: center;
+
+        gap: clamp(16px, 2vw, 30px);
+
+        width: 100%;
+        min-width: 0;
+        min-height: clamp(150px, 15vw, 190px);
+
+        padding: clamp(20px, 2.5vw, 32px);
+
+        overflow: hidden;
+
+        background:
+            linear-gradient(
+                125deg,
+                #FAFBFC,
+                #F0F4F7
+            );
+
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        border-radius: 12px;
+
+        box-shadow:
+            0 2px 4px rgba(35, 54, 77, 0.035),
+            0 8px 24px rgba(35, 54, 77, 0.055),
+            inset 0 1px 1px rgba(255, 255, 255, 0.95),
+            inset 0 -1px 1px rgba(35, 54, 77, 0.04);
+
+        text-align: left;
+        text-decoration: none;
+
+        color: #23364D;
+
+        cursor: pointer;
+
+        transition:
+            transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 0.4s ease,
+            border-color 0.4s ease;
+    }
+
+    /* Soft illumination behind illustration */
+
+    .course-tile::before {
+        content: "";
+
+        position: absolute;
+        inset: 0;
+
+        background: radial-gradient(
+            ellipse at 15% 50%,
+            rgba(153, 192, 226, 0.28),
+            transparent 65%
+        );
+
+        opacity: 0;
+
+        pointer-events: none;
+
+        transition: opacity 0.45s ease;
+    }
+
+    /* ========================================
+       TECHNICAL ILLUSTRATIONS
+       ======================================== */
+
+    .course-art {
+        position: relative;
+
+        display: grid;
+        place-items: center;
+
+        width: 100%;
+        aspect-ratio: 1.15;
+
+        isolation: isolate;
+    }
+
+    /* Fine dotted drawing surface */
+
+    .course-art::before {
+        content: "";
+
+        position: absolute;
+        inset: -8px;
+
+        z-index: -1;
+
+        background-image: radial-gradient(
+            rgba(63, 99, 136, 0.19) 0.8px,
+            transparent 0.8px
+        );
+
+        background-size: 9px 9px;
+
+        mask-image: radial-gradient(
+            ellipse,
+            black 20%,
+            transparent 75%
+        );
+
+        opacity: 0.65;
+
+        transition: opacity 0.4s ease;
+    }
+
+    .course-art :global(.course-illustration) {
+        display: block;
+
+        width: 100%;
+        height: auto;
+
+        color: #526E89;
+
+        transition:
+            color 0.35s ease,
+            transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ========================================
+       COURSE TYPOGRAPHY
+       ======================================== */
+
+    .course-information {
+        position: relative;
+
+        display: grid;
+        gap: 9px;
+
+        min-width: 0;
+    }
+
+    .course-information .course-code {
+        margin: 0;
+
+        font-family: "Courier New", monospace;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+
+        color: #506E8A;
+
+        transition: color 0.3s ease;
+    }
+
+    .course-information .course-title {
+        margin: 0;
+
+        font-size: clamp(17px, 1.55vw, 22px);
+        font-weight: 500;
+        letter-spacing: -0.035em;
+        line-height: 1.3;
+
+        color: #20364C;
+
+        overflow-wrap: break-word;
+
+        transition: color 0.3s ease;
+    }
+
+    /* ========================================
+       NAVIGATION INDICATOR
+       ======================================== */
+
+    .course-indicator {
+        position: relative;
+
+        display: grid;
+        place-items: center;
+
+        width: 24px;
+        height: 24px;
+
+        color: #8297AA;
+
+        transition:
+            color 0.35s ease,
+            transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .course-indicator svg {
+        display: block;
+
+        width: 20px;
+        height: 20px;
+    }
+
+    /* ========================================
+       HOVER INTERACTIONS
+       ======================================== */
+
+    @media (hover: hover) and (pointer: fine) {
+
+        .courses-grid .course-tile:hover {
+            transform: translateY(-4px);
+
+            border-color: rgba(145, 177, 205, 0.7);
+
+            box-shadow:
+                0 4px 8px rgba(35, 54, 77, 0.045),
+                0 14px 32px rgba(35, 54, 77, 0.10),
+                inset 0 1px 1px white;
+        }
+
+        .course-tile:hover::before {
+            opacity: 1;
+        }
+
+        .course-tile:hover .course-art::before {
+            opacity: 1;
+        }
+
+        .course-tile:hover :global(.course-illustration) {
+            color: #3D79A8;
+
+            transform: scale(1.06);
+        }
+
+        .course-tile:hover .course-code {
+            color: #346B98;
+        }
+
+        .course-tile:hover .course-title {
+            color: #142E48;
+        }
+
+        .course-tile:hover .course-indicator {
+            color: #3D79A8;
+
+            transform: rotate(90deg);
+        }
+    }
+
+    .courses-grid .course-tile:active {
+        transform: scale(0.985);
+    }
+
+    /* Keyboard navigation */
+
+    .course-tile:focus-visible,
+    .academics-link:focus-visible {
+        outline: 2px solid #527FA6;
+        outline-offset: 5px;
+    }
+
+    /* ========================================
+       RESPONSIVE LAYOUT
+       ======================================== */
+
+    @media (max-width: 900px) {
+
+        .courses-grid .course-tile {
+            grid-template-columns:
+                76px
+                minmax(0, 1fr)
+                20px;
+
+            gap: 16px;
+
+            padding: 20px;
+            min-height: 145px;
+        }
+    }
+
+    @media (max-width: 760px) {
+
+        .home-courses .courses-grid {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .courses-grid .course-tile {
+            grid-template-columns:
+                90px
+                minmax(0, 1fr)
+                22px;
+
+            gap: 22px;
+
+            min-height: 135px;
+
+            padding: 20px 24px;
+        }
+
+        .home-courses .courses-heading {
+            margin-bottom: 32px;
+        }
+    }
+
+    @media (max-width: 480px) {
+
+        .home-courses .courses-heading {
+            flex-direction: column;
+            align-items: flex-start;
+
+            gap: 14px;
+        }
+
+        .courses-heading h2 {
+            font-size: 39px;
+        }
+
+        .courses-grid .course-tile {
+            grid-template-columns:
+                65px
+                minmax(0, 1fr)
+                18px;
+
+            gap: 14px;
+
+            padding: 16px;
+            min-height: 112px;
+
+            border-radius: 10px;
+        }
+
+        .course-information .course-title {
+            font-size: 16px;
+        }
+
+        .course-information .course-code {
+            font-size: 11px;
+        }
+
+        .course-indicator svg {
+            width: 17px;
+            height: 17px;
+        }
+    }
+
+    /* ========================================
+       REDUCED MOTION
+       ======================================== */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .home-courses *,
+        .home-courses *::before,
+        .home-courses *::after {
+            transition: none !important;
+            animation: none !important;
+        }
+
+        .courses-grid .course-tile,
+        .course-tile .course-indicator,
+        .course-art :global(.course-illustration) {
+            transform: none !important;
+        }
+    }
+
+</style>

@@ -3,50 +3,118 @@ import Microprocessor from "./Microprocessor.astro";
 ---
 
 <section class="home-section home-hero">
-
     <div class="home-inner home-split">
-
-        <!-- Personal introduction -->
-        <div>
-            <p class="mb-5 font-mono text-sm tracking-tight text-slate-gray">
-                ELECTRICAL ENGINEERING / UNIVERSITY OF TORONTO
-            </p>
-
-            <h1 class="font-bold tracking-tight">
-                Rafay Salman.
-            </h1>
-
-            <h2 class="mt-4 text-2xl font-medium text-navy">
-                Design. Build. Understand.
-            </h2>
-
-            <p class="mt-6 max-w-lg text-lg leading-relaxed text-slate-gray">
-                A living record of my engineering education,
-                technical projects and personal development.
-            </p>
-
-            <div class="mt-8 flex flex-wrap gap-4">
-
-                <a href="/explore" class="site-button site-button--primary">
-                    Explore my ecosystem
-
-                    <span class="button-arrow" aria-hidden="true">→</span>
-                </a>
-
-                <a href="/resume" class="site-button site-button--secondary">
-                    Résumé
-
-                    <span class="button-arrow" aria-hidden="true"></span>
-                </a>
-
-            </div>
+        <div class="intro">
+            <p>Electrical Engineering <span>/</span> University of Toronto</p>
+            <h1>Rafay <em>Salman.</em></h1>
         </div>
 
-        <!-- Interactive processor -->
-        <div class="relative flex min-w-0 items-center justify-center">
+        <div class="bench">
             <Microprocessor />
         </div>
-
     </div>
-
 </section>
+
+<style>
+    .home-section.home-hero {
+        min-height: clamp(520px, 74svh, 780px);
+        padding-block: 52px;
+        background:
+            linear-gradient(90deg, #faf8f1bb, transparent 73%),
+            radial-gradient(ellipse at 86% 53%, #b7d2e3, transparent 58%),
+            #eeeae0;
+    }
+
+    .home-hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+            linear-gradient(#435e7510 1px, transparent 1px) 0 0 / 36px 36px,
+            linear-gradient(90deg, #435e7510 1px, transparent 1px) 0 0 / 36px 36px,
+            radial-gradient(#597f9b44 .95px, transparent 1.2px) 0 0 / 12px 12px;
+        mask-image: linear-gradient(115deg, #0008, #0003 34%, #000 75%);
+    }
+
+    .home-hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: .065;
+        mix-blend-mode: multiply;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23f)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+    }
+
+    .home-hero .home-split {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+        gap: 3vw;
+    }
+
+    .intro p {
+        font: 11px/1.6 "Courier New", monospace;
+        text-transform: uppercase;
+        letter-spacing: .07em;
+        color: #426480;
+        text-wrap: balance;
+    }
+
+    .intro span {
+        margin-inline: 5px;
+        color: #6686a0;
+    }
+
+    .home-hero .intro h1 {
+        margin: 28px 0 0;
+        font: normal clamp(76px, 9.6vw, 140px)/.91 Georgia, serif;
+        letter-spacing: -.053em;
+        color: #1c334a;
+    }
+
+    .intro em {
+        display: block;
+        color: #3e6482;
+    }
+
+    .bench {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 0;
+        min-height: 360px;
+    }
+
+    .bench :global(.processor-scene:focus-visible) {
+        outline: 2px solid #467799;
+        outline-offset: 5px;
+    }
+
+    @media (max-width: 800px) {
+        .home-section.home-hero {
+            min-height: auto;
+            padding-block: 52px 42px;
+        }
+
+        .home-hero .home-split {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 28px;
+        }
+
+        .home-hero .intro h1 {
+            font-size: clamp(40px, 11.6vw, 74px);
+            margin-top: 20px;
+            line-height: 1.04;
+        }
+
+        .intro em {
+            display: inline;
+        }
+
+        .bench {
+            min-height: 260px;
+        }
+    }
+</style>
+
